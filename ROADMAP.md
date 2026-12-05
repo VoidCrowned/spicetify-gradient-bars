@@ -10,6 +10,7 @@ Tracking: [#17](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/17
 |---|---|
 | Song progress bar: Hover → None, Brighten ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3)) | ✅ on `dev` |
 | Connect bar: Hover → None, Brighten, Glow ([#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)) | ✅ on `dev` |
+| `verify.sh`: the CI check as one script, also run before every push ([#18](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/18)) | ✅ on `dev` |
 | Test build checked, `dev` merged into `main` | waiting for me |
 
 ## Done: one repo for both bars (7 Nov 2026)
