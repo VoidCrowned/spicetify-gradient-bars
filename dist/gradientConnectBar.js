@@ -1,5 +1,5 @@
 // NAME: Gradient Connect Bar
-// VERSION: 1.0.1
+// VERSION: 1.1.0
 // AUTHOR: VoidCrowned
 // REPO: https://github.com/VoidCrowned/spicetify-gradient-bars
 // DESCRIPTION: Recolours Spotify's Connect bar ("Playing on …") with a solid colour or a multi-stop gradient.
@@ -11,7 +11,7 @@
   // src/gcb/config.js
   var P = "gcb";
   var NAME = "Gradient Connect Bar";
-  var VERSION = "1.0.1";
+  var VERSION = "1.1.0";
   var FILE = "gradientConnectBar.js";
   var SOURCE = document.currentScript?.src || null;
   var STORAGE_KEY = "gcb:settings";

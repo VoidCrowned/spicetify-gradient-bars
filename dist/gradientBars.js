@@ -1,11 +1,11 @@
 // NAME: Gradient Bars
-// VERSION: 1.0.0
+// VERSION: 1.1.0
 // AUTHOR: VoidCrowned
 // REPO: https://github.com/VoidCrowned/spicetify-gradient-bars
 // DESCRIPTION: Gradient Progress Bar and Gradient Connect Bar in one extension.
 // LICENSE: WTFPL v2, see LICENSE
 //
-// Contains Gradient Progress Bar 1.8.0 and Gradient Connect Bar 1.0.1, each as built
+// Contains Gradient Progress Bar 1.9.0 and Gradient Connect Bar 1.1.0, each as built
 // for its own file, then window.__gb. Built from src/ with esbuild: edit that, then run npm run build.
 
 // ── Gradient Progress Bar ───────────────────────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@
   // src/gpb/config.js
   var P = "gpb";
   var NAME = "Gradient Progress Bar";
-  var VERSION = "1.8.0";
+  var VERSION = "1.9.0";
   var FILE = "gradientProgressBar.js";
   var SOURCE = document.currentScript?.src || null;
   var STORAGE_KEY = "gpb:settings";
@@ -5223,7 +5223,7 @@ ${threeColours}	 `), "");
   // src/gcb/config.js
   var P = "gcb";
   var NAME = "Gradient Connect Bar";
-  var VERSION = "1.0.1";
+  var VERSION = "1.1.0";
   var FILE = "gradientConnectBar.js";
   var SOURCE = document.currentScript?.src || null;
   var STORAGE_KEY = "gcb:settings";
@@ -10169,7 +10169,7 @@ ${FIXTURES.gcbThemeWhite}	 `) && !!decodeCode(` ${FIXTURES.gpbVoid} `), "");
 (() => {
   // src/gb/config.js
   var P = "gb";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var SOURCE = document.currentScript?.src || null;
 
   // src/shared/claim.js
