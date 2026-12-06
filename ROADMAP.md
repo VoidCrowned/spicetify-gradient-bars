@@ -10,7 +10,10 @@ Tracking: [#17](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/17
 - [x] Connect bar: Hover → None, Brighten, Glow ([#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)), on `dev`
 - [x] `verify.sh`: the CI check as one script, also run before every push ([#18](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/18)), on `dev`
 - [x] Roadmap as checkboxes, plus a ROADMAP sync check in CI ([#20](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/20)), on `dev`
-- [ ] Test build checked, `dev` merged into `main` (waiting for me)
+- [x] Self-test: top-bar icon at the size of the other top-bar icons ([#22](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/22)), on `dev`
+- [x] Preview images with the Hover row ([#24](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/24)), on `dev`
+- [x] Test build checked
+- [ ] Releases GPB 1.9.0, GCB 1.1.0, GB 1.1.0: `dev` merged into `main`, tags (waiting for me) ([#26](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/26))
 
 ## Done: one repo for both bars (7 Nov 2026)
 
