@@ -231,8 +231,19 @@ export async function checkEntryIcon(check) {
     const fill = getComputedStyle(svg).fill;
     const colour = getComputedStyle(button).color;
     const sameColour = fill === colour || String(parseRgb(fill)) === String(parseRgb(colour));
-    check(44, "Top-bar icon renders at 16 × 16 px and takes the button's colour", is16(svg) && sameColour,
-      `${size(svg)}, fill ${fill}, button colour ${colour}`);
+    // Themes and Spotify may scale the whole button (#22: 18 px = 1.125 × 16). What matters is
+    // the icon's size in the button's own CSS pixels, so divide by the scale a 100 px probe
+    // gets in the same place. The probe is absolutely positioned and removed at once.
+    const probe = document.createElement("span");
+    probe.style.cssText = "position: absolute; left: 0; top: 0; width: 100px; height: 100px; visibility: hidden; pointer-events: none";
+    (svg.parentElement ?? button).append(probe);
+    const rect = probe.getBoundingClientRect();
+    probe.remove();
+    const scale = [rect.width / 100, rect.height / 100];
+    const own = px(svg)?.map((n, i) => n / (scale[i] || 1));
+    const fits = !!own?.every((n) => Math.abs(n - 16) <= 1);
+    check(44, "Top-bar icon renders at 16 × 16 px and takes the button's colour", fits && sameColour,
+      `${own ? own.map((n) => n.toFixed(1)).join(" × ") + " px" : "not rendered"} (on screen ${size(svg)}, button scale ${scale.map((n) => n.toFixed(3)).join(" × ")}), fill ${fill}, button colour ${colour}`);
   } else {
     check(44, "Top-bar icon renders at 16 × 16 px and takes the button's colour", true,
       "top-bar button not connected; expected on Spicetify ≤ 2.45.3 until its class-map fix for Spotify 1.3.4 is released (#38)");

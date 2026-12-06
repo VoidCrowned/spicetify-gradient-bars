@@ -2840,11 +2840,19 @@ ${OPTION_ROW_CSS.trim()}
       const fill = getComputedStyle(svg).fill;
       const colour = getComputedStyle(button).color;
       const sameColour = fill === colour || String(parseRgb(fill)) === String(parseRgb(colour));
+      const probe = document.createElement("span");
+      probe.style.cssText = "position: absolute; left: 0; top: 0; width: 100px; height: 100px; visibility: hidden; pointer-events: none";
+      (svg.parentElement ?? button).append(probe);
+      const rect = probe.getBoundingClientRect();
+      probe.remove();
+      const scale = [rect.width / 100, rect.height / 100];
+      const own = px(svg)?.map((n, i) => n / (scale[i] || 1));
+      const fits = !!own?.every((n) => Math.abs(n - 16) <= 1);
       check(
         44,
         "Top-bar icon renders at 16 × 16 px and takes the button's colour",
-        is16(svg) && sameColour,
-        `${size(svg)}, fill ${fill}, button colour ${colour}`
+        fits && sameColour,
+        `${own ? own.map((n) => n.toFixed(1)).join(" × ") + " px" : "not rendered"} (on screen ${size(svg)}, button scale ${scale.map((n) => n.toFixed(3)).join(" × ")}), fill ${fill}, button colour ${colour}`
       );
     } else {
       check(
