@@ -231,8 +231,24 @@ export async function checkEntryIcon(check) {
     const fill = getComputedStyle(svg).fill;
     const colour = getComputedStyle(button).color;
     const sameColour = fill === colour || String(parseRgb(fill)) === String(parseRgb(colour));
-    check(44, "Top-bar icon renders at 16 × 16 px and takes the button's colour", is16(svg) && sameColour,
-      `${size(svg)}, fill ${fill}, button colour ${colour}`);
+    // Spotify or the theme may size every top-bar icon (#22: 18 px under Spotify 1.3.8,
+    // Spicetify 2.46.7, Hazy, button scale 1). Ours must render at 16 px or at the size the
+    // other top-bar icons get, never at a size of its own. Neighbours: the outer <svg> of the
+    // other buttons in the same bar, measured as boxes (their viewBoxes differ from ours).
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return [r.width, r.height];
+    };
+    const own = box(svg);
+    const bar = button.closest("header, nav, [class*='topBar'], [class*='globalNav']") ?? button.parentElement?.parentElement;
+    const others = [...(bar?.querySelectorAll("button svg") ?? [])]
+      .filter((el) => !button.contains(el) && !el.parentElement?.closest("svg"))
+      .map(box).filter(([w, h]) => w > 0 && h > 0 && w <= 32 && h <= 32);
+    const near = (a, b) => a.every((n, i) => Math.abs(n - b[i]) <= 1);
+    const fits = near(own, [16, 16]) || (others.length > 0 && others.filter((o) => near(own, o)).length * 2 >= others.length);
+    const sizes = [...new Set(others.map(([w, h]) => `${w.toFixed(0)}×${h.toFixed(0)}`))].join(", ") || "none found";
+    check(44, "Top-bar icon renders at 16 × 16 px and takes the button's colour", fits && sameColour,
+      `${own.map((n) => n.toFixed(1)).join(" × ")} px (CSS ${getComputedStyle(svg).width} × ${getComputedStyle(svg).height}; other top-bar icons ${sizes}, ${others.length} measured), fill ${fill}, button colour ${colour}`);
   } else {
     check(44, "Top-bar icon renders at 16 × 16 px and takes the button's colour", true,
       "top-bar button not connected; expected on Spicetify ≤ 2.45.3 until its class-map fix for Spotify 1.3.4 is released (#38)");
