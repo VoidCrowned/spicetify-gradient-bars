@@ -2,18 +2,18 @@
 
 Mirrors the [milestones](https://github.com/VoidCrowned/spicetify-gradient-bars/milestones). Issues are the source of truth; this file follows them.
 
-## Now: hover effect (on `dev`)
+## Done: hover effect (6 Dec 2026)
 
-Tracking: [#17](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/17). Built on `dev`; `main` stays what's released until I merge.
+Tracking: [#17](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/17). Built on `dev`, released from `main`.
 
-- [x] Song progress bar: Hover → None, Brighten ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3)), on `dev`
-- [x] Connect bar: Hover → None, Brighten, Glow ([#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)), on `dev`
-- [x] `verify.sh`: the CI check as one script, also run before every push ([#18](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/18)), on `dev`
-- [x] Roadmap as checkboxes, plus a ROADMAP sync check in CI ([#20](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/20)), on `dev`
-- [x] Self-test: top-bar icon at the size of the other top-bar icons ([#22](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/22)), on `dev`
-- [x] Preview images with the Hover row ([#24](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/24)), on `dev`
+- [x] Song progress bar: Hover → None, Brighten ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3))
+- [x] Connect bar: Hover → None, Brighten, Glow ([#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8))
+- [x] `verify.sh`: the CI check as one script, also run before every push ([#18](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/18))
+- [x] Roadmap as checkboxes, plus a ROADMAP sync check in CI ([#20](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/20))
+- [x] Self-test: top-bar icon at the size of the other top-bar icons ([#22](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/22))
+- [x] Preview images with the Hover row ([#24](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/24))
 - [x] Test build checked
-- [ ] Releases GPB 1.9.0, GCB 1.1.0, GB 1.1.0: `dev` merged into `main`, tags (waiting for me) ([#26](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/26))
+- [x] Releases GPB 1.9.0, GCB 1.1.0, GB 1.1.0 ([#26](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/26)) (6 Dec 2026)
 
 ## Done: one repo for both bars (7 Nov 2026)
 
@@ -57,3 +57,4 @@ Before this repo, each bar had its own. Full history in the old roadmaps.
 | Gradient Progress Bar | v1.0.0 (13 Oct 2026) … v1.7.0 (19 Oct 2026): Compress/Anchored/Slide, keyboard reordering, the −\|+ stepper, presets and share codes, the shared top-bar button | [roadmap](https://github.com/VoidCrowned/spicetify-gradient-progress-bar/blob/main/ROADMAP.md), [changelog](https://github.com/VoidCrowned/spicetify-gradient-progress-bar/blob/main/CHANGELOG.md) |
 | Gradient Connect Bar | v1.0.0 (19 Oct 2026): GPB's editor on the Connect bar, text colour, presets, share codes, the shared top-bar button | [roadmap](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/ROADMAP.md), [changelog](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/CHANGELOG.md) |
 | All three, from this repo | [GPB 1.8.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gpb-v1.8.0), [GCB 1.0.1](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gcb-v1.0.1), [GB 1.0.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gb-v1.0.0) (7 Nov 2026): one repo, Gradient Bars, the duplicate guard, old-repo installs forward here | [changelog](CHANGELOG.md) |
+| Hover effect | [GPB 1.9.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gpb-v1.9.0), [GCB 1.1.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gcb-v1.1.0), [GB 1.1.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gb-v1.1.0) (6 Dec 2026): Hover → Brighten on both bars, Glow on the Connect bar | [changelog](CHANGELOG.md) |
