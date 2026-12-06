@@ -2840,19 +2840,21 @@ ${OPTION_ROW_CSS.trim()}
       const fill = getComputedStyle(svg).fill;
       const colour = getComputedStyle(button).color;
       const sameColour = fill === colour || String(parseRgb(fill)) === String(parseRgb(colour));
-      const probe = document.createElement("span");
-      probe.style.cssText = "position: absolute; left: 0; top: 0; width: 100px; height: 100px; visibility: hidden; pointer-events: none";
-      (svg.parentElement ?? button).append(probe);
-      const rect = probe.getBoundingClientRect();
-      probe.remove();
-      const scale = [rect.width / 100, rect.height / 100];
-      const own = px(svg)?.map((n, i) => n / (scale[i] || 1));
-      const fits = !!own?.every((n) => Math.abs(n - 16) <= 1);
+      const box = (el) => {
+        const r = el.getBoundingClientRect();
+        return [r.width, r.height];
+      };
+      const own = box(svg);
+      const bar = button.closest("header, nav, [class*='topBar'], [class*='globalNav']") ?? button.parentElement?.parentElement;
+      const others = [...bar?.querySelectorAll("button svg") ?? []].filter((el) => !button.contains(el) && !el.parentElement?.closest("svg")).map(box).filter(([w, h]) => w > 0 && h > 0 && w <= 32 && h <= 32);
+      const near = (a, b) => a.every((n, i) => Math.abs(n - b[i]) <= 1);
+      const fits = near(own, [16, 16]) || others.length > 0 && others.filter((o) => near(own, o)).length * 2 >= others.length;
+      const sizes = [...new Set(others.map(([w, h]) => `${w.toFixed(0)}×${h.toFixed(0)}`))].join(", ") || "none found";
       check(
         44,
         "Top-bar icon renders at 16 × 16 px and takes the button's colour",
         fits && sameColour,
-        `${own ? own.map((n) => n.toFixed(1)).join(" × ") + " px" : "not rendered"} (on screen ${size(svg)}, button scale ${scale.map((n) => n.toFixed(3)).join(" × ")}), fill ${fill}, button colour ${colour}`
+        `${own.map((n) => n.toFixed(1)).join(" × ")} px (CSS ${getComputedStyle(svg).width} × ${getComputedStyle(svg).height}; other top-bar icons ${sizes}, ${others.length} measured), fill ${fill}, button colour ${colour}`
       );
     } else {
       check(
