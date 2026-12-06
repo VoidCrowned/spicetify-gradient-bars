@@ -12,25 +12,27 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # roadmap-check compares this branch with main
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
 
-      - run: npm ci && npm run build
+      - run: npm ci
 
-      - name: dist/ matches src/
-        run: |
-          if [ -n "$(git status --porcelain -- dist)" ]; then
-            git status --short -- dist
-            git diff --stat -- dist
-            echo "::error::dist/ is out of date. Run npm run build and commit dist/."
-            exit 1
-          fi
+      # npm run check: dist/ matches src/ and the build checks pass.
+      # Same script as before a local push.
+      - run: ./verify.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

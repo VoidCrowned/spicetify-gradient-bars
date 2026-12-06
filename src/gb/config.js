@@ -3,7 +3,7 @@
 
 export const P = "gb"; // the console tag [gb] and window.__gb
 export const NAME = "Gradient Bars";
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const FILE = "gradientBars.js";
 
 // Where this copy was loaded from; currentScript is only set while the file first runs.

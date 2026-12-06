@@ -2,10 +2,13 @@
 
 Releases are tagged per extension (`gpb-v…`, `gcb-v…`, `gb-v…`). Older releases are in the old repos' changelogs: [Gradient Progress Bar](https://github.com/VoidCrowned/spicetify-gradient-progress-bar/blob/main/CHANGELOG.md) (up to v1.7.0) and [Gradient Connect Bar](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/CHANGELOG.md) (v1.0.0).
 
-## Unreleased
+## Gradient Progress Bar 1.9.0, Gradient Connect Bar 1.1.0, Gradient Bars 1.1.0 (6 Dec 2026)
 
+- New setting **Hover**: *Brighten* lights the bar up a little while you hover it; on the Connect bar, *Glow* adds a soft glow in the bar's own colours ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3), [#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)). Off by default; presets and share codes don't include it, so applying one keeps your choice. No transition if your system asks for reduced motion.
 - Self-tests never write your real settings or presets: a run uses its own keys, and leftovers from an interrupted run are removed on start-up ([#13](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/13)).
 - Gradient Connect Bar's self-test skips the checks that need the Connect bar if it disappears mid-run, instead of failing them ([#14](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/14)).
+- Gradient Progress Bar's self-test accepts a top-bar icon at the size Spotify or your theme gives every top-bar icon (18 px with Spicetify 2.46.7), instead of failing it ([#22](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/22)).
+- New Marketplace previews with the Hover row ([#24](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/24)).
 
 ## Gradient Progress Bar 1.8.0, Gradient Connect Bar 1.0.1, Gradient Bars 1.0.0 (7 Nov 2026)
 
