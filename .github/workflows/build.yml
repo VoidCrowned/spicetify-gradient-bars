@@ -12,12 +12,17 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # roadmap-check compares this branch with main
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -29,3 +34,5 @@ jobs:
       # npm run check: dist/ matches src/ and the build checks pass.
       # Same script as before a local push.
       - run: ./verify.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

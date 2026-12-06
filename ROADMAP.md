@@ -6,39 +6,34 @@ Mirrors the [milestones](https://github.com/VoidCrowned/spicetify-gradient-bars/
 
 Tracking: [#17](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/17). Built on `dev`; `main` stays what's released until I merge.
 
-| Step | Status |
-|---|---|
-| Song progress bar: Hover → None, Brighten ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3)) | ✅ on `dev` |
-| Connect bar: Hover → None, Brighten, Glow ([#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)) | ✅ on `dev` |
-| `verify.sh`: the CI check as one script, also run before every push ([#18](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/18)) | ✅ on `dev` |
-| Test build checked, `dev` merged into `main` | waiting for me |
+- [x] Song progress bar: Hover → None, Brighten ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3)), on `dev`
+- [x] Connect bar: Hover → None, Brighten, Glow ([#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)), on `dev`
+- [x] `verify.sh`: the CI check as one script, also run before every push ([#18](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/18)), on `dev`
+- [x] Roadmap as checkboxes, plus a ROADMAP sync check in CI ([#20](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/20)), on `dev`
+- [ ] Test build checked, `dev` merged into `main` (waiting for me)
 
 ## Done: one repo for both bars (7 Nov 2026)
 
 Tracking: [#1](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/1). Gradient Progress Bar and Gradient Connect Bar move here with their shared code in one place, plus Gradient Bars, which runs both from one file. Behaviour stays the same.
 
-| Step | Status |
-|---|---|
-| Shared code in `src/shared/`, esbuild build, CI and CDN workflows | ✅ |
-| Gradient Bars (`dist/gradientBars.js`, `__gb`), conflict rule for double installs | ✅ |
-| Self-tests print a summary; `selfTest({ full: true })` copies the JSON | ✅ |
-| Manifest, README, this roadmap; open issues moved | ✅ |
-| Duplicate guard, load origin, old repos forward here ([#15](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/15)) | ✅ |
-| Releases GPB 1.8.0, GCB 1.0.1, GB 1.0.0, then the Marketplace ([#16](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/16)) | ✅ (7 Nov 2026) |
-| Old repos archived | ✅ |
+- [x] Shared code in `src/shared/`, esbuild build, CI and CDN workflows
+- [x] Gradient Bars (`dist/gradientBars.js`, `__gb`), conflict rule for double installs
+- [x] Self-tests print a summary; `selfTest({ full: true })` copies the JSON
+- [x] Manifest, README, this roadmap; open issues moved
+- [x] Duplicate guard, load origin, old repos forward here ([#15](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/15))
+- [x] Releases GPB 1.8.0, GCB 1.0.1, GB 1.0.0, then the Marketplace ([#16](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/16)) (7 Nov 2026)
+- [x] Old repos archived
 
 ## Future
 
 Agreed ideas, not scheduled. Tracking: [#10](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/10).
 
-| # | Issue | Bar |
-|---|---|---|
-| [#2](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/2) | Custom stop positions on the progress bar | GPB |
-| [#4](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/4) | Opt-in colours for the track and the volume bar | GPB |
-| [#5](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/5) | Anchored: handle takes the colour under the playhead | GPB |
-| [#7](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/7) | Connect bar: mirror the song progress | GCB |
-| [#9](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/9) | Custom stop positions on the Connect bar | GCB |
-| [#11](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/11) | One settings window for Gradient Bars | GB |
+- [ ] Custom stop positions on the progress bar (GPB) ([#2](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/2))
+- [ ] Opt-in colours for the track and the volume bar (GPB) ([#4](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/4))
+- [ ] Anchored: handle takes the colour under the playhead (GPB) ([#5](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/5))
+- [ ] Connect bar: mirror the song progress (GCB) ([#7](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/7))
+- [ ] Custom stop positions on the Connect bar (GCB) ([#9](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/9))
+- [ ] One settings window for Gradient Bars (GB) ([#11](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/11))
 
 Open bugs without a milestone: none.
 
