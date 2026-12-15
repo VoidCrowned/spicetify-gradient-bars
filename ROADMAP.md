@@ -2,6 +2,14 @@
 
 Mirrors the [milestones](https://github.com/VoidCrowned/spicetify-gradient-bars/milestones). Issues are the source of truth; this file follows them.
 
+## Done: theme classes (15 Dec 2026)
+
+Released from `main`.
+
+- [x] Settings window: theme classes and a plain fallback look; The Void styles it ([#33](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/33))
+- [x] Test build checked
+- [ ] Releases GPB 1.10.0, GCB 1.2.0, GB 1.2.0 ([#37](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/37))
+
 ## Done: hover effect (6 Dec 2026)
 
 Tracking: [#17](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/17). Built on `dev`, released from `main`.
@@ -37,7 +45,6 @@ Agreed ideas, not scheduled. This list is the tracking list (the [Future milesto
 - [ ] Connect bar: mirror the song progress (GCB) ([#7](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/7))
 - [ ] Custom stop positions on the Connect bar (GCB) ([#9](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/9))
 - [ ] One settings window for Gradient Bars (GB) ([#11](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/11))
-- [x] Settings UI: let The Void theme do the styling (GPB, GCB, GB) ([#33](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/33))
 
 Open bugs without a milestone: none.
 
@@ -59,3 +66,4 @@ Before this repo, each bar had its own. Full history in the old roadmaps.
 | Gradient Connect Bar | v1.0.0 (19 Oct 2026): GPB's editor on the Connect bar, text colour, presets, share codes, the shared top-bar button | [roadmap](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/ROADMAP.md), [changelog](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/CHANGELOG.md) |
 | All three, from this repo | [GPB 1.8.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gpb-v1.8.0), [GCB 1.0.1](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gcb-v1.0.1), [GB 1.0.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gb-v1.0.0) (7 Nov 2026): one repo, Gradient Bars, the duplicate guard, old-repo installs forward here | [changelog](CHANGELOG.md) |
 | Hover effect | [GPB 1.9.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gpb-v1.9.0), [GCB 1.1.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gcb-v1.1.0), [GB 1.1.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gb-v1.1.0) (6 Dec 2026): Hover → Brighten on both bars, Glow on the Connect bar | [changelog](CHANGELOG.md) |
+| Theme classes | [GPB 1.10.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gpb-v1.10.0), [GCB 1.2.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gcb-v1.2.0), [GB 1.2.0](https://github.com/VoidCrowned/spicetify-gradient-bars/releases/tag/gb-v1.2.0) (15 Dec 2026): the settings window takes the theme's look (The Void), a plainer look of its own otherwise | [changelog](CHANGELOG.md) |

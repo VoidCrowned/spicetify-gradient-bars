@@ -2,9 +2,10 @@
 
 Releases are tagged per extension (`gpb-v…`, `gcb-v…`, `gb-v…`). Older releases are in the old repos' changelogs: [Gradient Progress Bar](https://github.com/VoidCrowned/spicetify-gradient-progress-bar/blob/main/CHANGELOG.md) (up to v1.7.0) and [Gradient Connect Bar](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/CHANGELOG.md) (v1.0.0).
 
-## Unreleased
+## Gradient Progress Bar 1.10.0, Gradient Connect Bar 1.2.0, Gradient Bars 1.2.0 (15 Dec 2026)
 
 - The settings window takes your theme's look: buttons, chips, option rows, switches, fields and menus carry `gradient-bars-*` classes that a theme can style, and the extensions' own look gives way to it ([#33](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/33)). [The Void](https://github.com/VoidCrowned/spicetify-theme-the-void) styles them. Without such a theme the window has a plainer look: no outlines, no pill shapes.
+- Under The Void the Connect bar's text now takes the colour you chose (*White*, *Auto*); this needs The Void 1.11.0 ([The Void #143](https://github.com/VoidCrowned/spicetify-theme-the-void/issues/143)).
 
 ## Gradient Progress Bar 1.9.0, Gradient Connect Bar 1.1.0, Gradient Bars 1.1.0 (6 Dec 2026)
 
