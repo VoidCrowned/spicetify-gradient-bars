@@ -29,7 +29,7 @@ Tracking: [#1](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/1).
 
 ## Future
 
-Agreed ideas, not scheduled. Tracking: [#10](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/10).
+Agreed ideas, not scheduled. This list is the tracking list (the [Future milestone](https://github.com/VoidCrowned/spicetify-gradient-bars/milestone/1) has the issues).
 
 - [ ] Custom stop positions on the progress bar (GPB) ([#2](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/2))
 - [ ] Opt-in colours for the track and the volume bar (GPB) ([#4](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/4))
