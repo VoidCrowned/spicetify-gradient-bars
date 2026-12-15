@@ -209,7 +209,7 @@ function clickChip(m, chip) {
 
 function armChip(m, chip, preset) {
   disarmChip(m);
-  chip.classList.add(`${P}-armed`);
+  chip.classList.add(`${P}-armed`, "gradient-bars-armed");
   chip.querySelector(`.${P}-chip-label`).textContent = APPLY_LABEL;
   chip.setAttribute("aria-label", `Apply "${preset.name}"?`);
   m.armed = { chip, name: preset.name, settings: presetSettings(preset) };
@@ -222,7 +222,7 @@ function disarmChip(m) {
   const { chip } = m.armed;
   m.armed = null;
   const name = presetById(chip.dataset.preset)?.name ?? "";
-  chip.classList.remove(`${P}-armed`);
+  chip.classList.remove(`${P}-armed`, "gradient-bars-armed");
   chip.querySelector(`.${P}-chip-label`).textContent = name;
   chip.setAttribute("aria-label", name);
   if (modal !== m) return;
@@ -337,7 +337,7 @@ function renderChipsLater(m, focusId = null) {
 function presetChip(preset) {
   const chip = document.createElement("button");
   chip.type = "button";
-  chip.className = `${P}-chip ${P}-preset-chip`;
+  chip.className = `${P}-chip ${P}-preset-chip gradient-bars-chip`;
   chip.dataset.preset = preset.id;
   chip.setAttribute("aria-pressed", "false");
   chip.setAttribute("aria-label", preset.name);

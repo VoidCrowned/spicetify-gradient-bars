@@ -9,14 +9,11 @@
 // selected whenever the modal is open. The −|+ stepper after them removes the selected dot
 // and adds one (GPB #49).
 
-// The selected Spread mode is filled with var(--spice-button), the live theme colour. Never
+// Without a theme rule (#33) the selected Spread mode is filled with var(--spice-button), the live theme colour. Never
 // --spice-rgb-button: Hazy rewrites --spice-button at runtime but leaves --spice-rgb-button
 // at the colour scheme's value (GPB #40); tints use color-mix() on var(--spice-button) instead.
 // The label switches to --spice-main (${P}-on-light) when that contrasts more (GPB #43).
-// The −|+ stepper is two "D"s (GPB #50): − has the whole outline, its right edge is the middle
-// line; + overlaps it by 1 px with a transparent left border, so at rest the middle is one
-// line, not two translucent ones on top of each other. A hovered half lights up its whole
-// outline, middle line included (+ is raised over −'s edge), like Reset's border.
+// The −|+ stepper is two plain buttons, 2 px apart (#33; the outlined "D"s of GPB #50 are gone).
 // The stylesheet inside the modal. OPTION_ROW_CSS is the extension's own: its option row (Spread,
 // Text colour), the radio buttons in it and the preview strip.
 
@@ -33,15 +30,10 @@ import { addStop, findStop, removeStop, selectedId, setSelectedId, toggleGradien
 
 export function modalCss() {
   return `
-.${P}-modal { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; color: var(--spice-text); }
+.${P}-modal { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; }
 .${P}-modal [hidden] { display: none; }
 .${P}-gradient-row { display: flex; align-items: center; justify-content: space-between; }
-.${P}-label { font-weight: 700; }
-.${P}-switch { position: relative; flex: none; width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background-color: rgba(var(--spice-rgb-text), .3); cursor: pointer; transition: background-color .15s; }
-.${P}-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--spice-text); transition: transform .15s; }
-.${P}-switch[aria-checked="true"] { background-color: var(--spice-button); }
-.${P}-switch[aria-checked="true"]::after { transform: translateX(18px); }
-.${P}-switch:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+.${P}-switch { position: relative; flex: none; }
 ${OPTION_ROW_CSS.trim()}
 .${P}-dots { display: flex; align-items: flex-end; gap: 10px; }
 .${P}-stops { position: relative; display: flex; flex-wrap: wrap; gap: 14px; padding: 4px; }
@@ -50,97 +42,133 @@ ${OPTION_ROW_CSS.trim()}
 .${P}-stop.${P}-unused { opacity: .5; }
 .${P}-stop.${P}-dragging { opacity: .3; }
 .${P}-announce { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.${P}-stepper { flex: none; display: flex; height: 32px; margin: 4px 0; }
-.${P}-step { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 100%; margin: 0; padding: 0; border: 1px solid rgba(var(--spice-rgb-text), .3); background: none; color: var(--spice-subtext); cursor: pointer; }
-.${P}-minus { border-radius: 16px 0 0 16px; }
-.${P}-plus { margin-left: -1px; border-left-color: transparent; border-radius: 0 16px 16px 0; }
-.${P}-step:hover:not(:disabled) { border-color: var(--spice-text); color: var(--spice-text); }
-.${P}-plus:hover:not(:disabled) { position: relative; z-index: 1; }
-.${P}-step:disabled { cursor: not-allowed; }
-.${P}-step:disabled > svg { opacity: .5; }
-.${P}-step:focus-visible { outline: 2px solid var(--spice-text); outline-offset: -3px; }
+.${P}-stepper { flex: none; display: flex; gap: 2px; height: 32px; margin: 4px 0; }
+.${P}-step { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 100%; margin: 0; padding: 0; }
 .${P}-marker { position: absolute; width: 2px; height: 32px; border-radius: 1px; background-color: var(--spice-button); pointer-events: none; }
-.${P}-button { align-self: flex-start; padding: 8px 16px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-weight: 700; cursor: pointer; }
-.${P}-button:hover:not(:disabled) { border-color: var(--spice-text); }
-.${P}-button:disabled { opacity: .5; cursor: not-allowed; }
-.${P}-button:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.${P}-share-button { display: inline-flex; align-items: center; align-self: center; gap: 6px; padding: 4px 12px 4px 10px; font-size: .8125rem; }
+.${P}-button { align-self: flex-start; }
+.${P}-share-button { display: inline-flex; align-items: center; align-self: center; gap: 6px; }
 .${P}-share-button > svg { flex: none; }
 .${P}-share-text { display: inline-grid; justify-items: center; }
 .${P}-share-text > span { grid-area: 1 / 1; }
-.${P}-share-button[aria-expanded="true"] { border-color: var(--spice-text); }
 .${P}-actions { display: flex; justify-content: center; align-items: center; }
 .${P}-actions > .${P}-button { align-self: center; }
 .${P}-reset { display: inline-grid; justify-items: center; }
 .${P}-reset > span { grid-area: 1 / 1; }
 .${P}-reset-sizer { visibility: hidden; }
-.${P}-reset.${P}-armed, .${P}-reset.${P}-armed:hover:not(:disabled) { border-color: var(--spice-notification-error, #e91429); color: var(--spice-notification-error, #e91429); }
-.${P}-help { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--spice-subtext); }
-.${P}-popover { position: fixed; z-index: 10; box-sizing: border-box; border-radius: 8px; background-color: var(--spice-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); color: var(--spice-text); }
+.${P}-popover { position: fixed; z-index: 10; box-sizing: border-box; }
 .${P}-popover[hidden] { display: none; }
-.${P}-menu { display: flex; flex-direction: column; min-width: 140px; padding: 4px; }
-.${P}-menu-item { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
-.${P}-menu-item:hover:not(:disabled), .${P}-menu-item:focus-visible { outline: none; background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-menu-item:disabled { opacity: .5; cursor: default; }
+.${P}-menu { display: flex; flex-direction: column; min-width: 140px; }
 .${P}-colour-picker { display: flex; flex-wrap: wrap; gap: 16px; }
 .${P}-sv { position: relative; flex: 1 1 202px; min-height: 150px; border-radius: 4px; background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); cursor: crosshair; touch-action: none; }
 .${P}-sv-handle, .${P}-hue-handle { position: absolute; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
 .${P}-sv-handle { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 .${P}-controls { flex: 1 1 202px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .${P}-tools { display: flex; align-items: center; gap: 10px; }
-.${P}-eyedropper { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--spice-text); cursor: pointer; }
-.${P}-eyedropper:hover { background-color: rgba(var(--spice-rgb-text), .1); }
+.${P}-eyedropper { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; }
 .${P}-swatch { flex: none; box-sizing: border-box; width: 24px; height: 24px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 50%; }
 .${P}-hue { position: relative; flex: 1; height: 12px; border-radius: 6px; background-image: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: pointer; touch-action: none; }
 .${P}-hue-handle { top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
-.${P}-sv:focus-visible, .${P}-hue:focus-visible, .${P}-eyedropper:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+.${P}-sv:focus-visible, .${P}-hue:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 .${P}-rgb { display: flex; gap: 8px; }
-.${P}-channel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-hex-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-field { width: 100%; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 6px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .08); color: var(--spice-text); font: inherit; font-size: .875rem; text-align: center; }
-.${P}-field:focus { outline: none; border-color: var(--spice-text); }
-.${P}-field[aria-invalid="true"] { border-color: var(--spice-notification-error, #e91429); }
+.${P}-channel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.${P}-hex-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.${P}-field { width: 100%; min-width: 0; box-sizing: border-box; }
 .${P}-hex-wrap { position: relative; flex: none; display: flex; }
-.${P}-hex { flex: none; width: calc(10ch + 24px); padding-right: 28px; font-family: ui-monospace, Consolas, monospace; text-align: left; }
-.${P}-hex-copy { position: absolute; top: 50%; right: 2px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: -12px 0 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); cursor: pointer; }
-.${P}-hex-copy:hover { color: var(--spice-text); }
-.${P}-hex-copy:focus-visible { outline: 2px solid var(--spice-text); outline-offset: -1px; }
-.${P}-colour-picker .${P}-button { align-self: stretch; padding: 6px 12px; font-size: .875rem; }
+.${P}-hex { flex: none; width: calc(10ch + 24px); padding-right: 28px; }
+.${P}-hex-copy { position: absolute; top: 50%; right: 2px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: -12px 0 0; padding: 0; }
+.${P}-colour-picker .${P}-button { align-self: stretch; }
 .${P}-presets > * { margin: 0; }
 .${P}-presets > * + * { margin-top: 8px; }
 .${P}-presets > .${P}-undo:not(.${P}-has-status) { margin-top: 0; }
 .${P}-presets-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.${P}-text-button { display: inline-grid; padding: 2px 8px; border: 0; border-radius: 500px; background: none; color: var(--spice-subtext); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+.${P}-text-button { display: inline-grid; }
 .${P}-text-button > span { grid-area: 1 / 1; }
-.${P}-text-button:hover:not(:disabled) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
-.${P}-text-button:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 1px; }
 .${P}-sizer { visibility: hidden; }
 .${P}-chips { display: flex; flex-direction: column; gap: 8px; }
 .${P}-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.${P}-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 28px; padding: 0 12px 0 7px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .8125rem; cursor: pointer; }
-.${P}-chip:hover:not(:disabled) { border-color: var(--spice-text); }
-.${P}-chip[aria-pressed="true"], .${P}-chip[aria-pressed="true"]:hover:not(:disabled), .${P}-chip.${P}-armed, .${P}-chip.${P}-armed:hover:not(:disabled) { border-color: var(--spice-button); }
-.${P}-chip.${P}-armed { background-color: color-mix(in srgb, var(--spice-button) 20%, transparent); }
-.${P}-chip:disabled { opacity: .5; cursor: not-allowed; }
-.${P}-chip:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.${P}-save-chip { padding: 0 12px; color: var(--spice-subtext); }
-.${P}-save-chip:hover:not(:disabled) { color: var(--spice-text); }
+.${P}-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; }
 .${P}-chip-swatch { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .${P}-chip-text { display: inline-grid; justify-items: center; }
 .${P}-chip-text > span { grid-area: 1 / 1; white-space: nowrap; }
-.${P}-name-field { flex: none; width: 18ch; height: 28px; padding: 0 12px; border-radius: 500px; text-align: left; }
-.${P}-undo { font-size: .8125rem; color: var(--spice-subtext); }
+.${P}-name-field { flex: none; width: 18ch; }
 .${P}-presets-tools { display: flex; align-items: center; gap: 8px; }
-.${P}-code-hint { margin: 6px 0 0; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-code-output, .${P}-code-input { font-family: ui-monospace, Consolas, monospace; font-size: .8125rem; text-align: left; }
 .${P}-import-row { display: flex; align-items: center; gap: 8px; }
 .${P}-import-row > .${P}-code-input { flex: 1; }
-.${P}-import-row > .${P}-button { flex: none; align-self: center; padding: 4px 14px; font-size: .875rem; }
-.${P}-import-error { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
+.${P}-import-row > .${P}-button { flex: none; align-self: center; }
 .${P}-import-error:not(:empty) { margin-top: 6px; }
-.${P}-undo-button { padding: 2px 4px; color: var(--spice-text); text-decoration: underline; }
+${FALLBACK_CSS}
 `;
 }
+
+// The fallback look (#33): what the controls look like when no theme styles them. Every rule is
+// an element type plus :where(…), specificity 0,0,1: any theme rule on a gradient-bars-* class
+// (0,1,0) wins, while Spotify's own element rules (button, input, p) don't, since ours come later
+// (THEME_CLASSES; README, "For theme authors"). Layout above keeps its own selectors. Simple on
+// purpose: no outlines, no pills; the text colour at 10 % at rest and 20 % on hover; a choice that
+// is on is the accent (segments filled, chips at 30 %).
+const FALLBACK_CSS = `
+div:where(.${P}-modal) { color: var(--spice-text); }
+span:where(.${P}-modal .${P}-label) { font-weight: 700; }
+button:where(.${P}-modal .gradient-bars-switch) { width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background-color: rgba(var(--spice-rgb-text), .3); cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-switch)::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--spice-text); transition: transform .15s; }
+button:where(.${P}-modal .gradient-bars-switch[aria-checked="true"]) { background-color: var(--spice-button); }
+button:where(.${P}-modal .gradient-bars-switch[aria-checked="true"])::after { transform: translateX(18px); }
+div:where(.${P}-modal .gradient-bars-segments) { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-segment) { padding: 4px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-segment[aria-checked="true"]) { background-color: var(--spice-button); }
+button:where(.${P}-modal .gradient-bars-segment[aria-checked="true"].${P}-on-light) { color: var(--spice-main); }
+button:where(.${P}-modal .gradient-bars-segment:hover:not(:disabled):not([aria-checked="true"])) { background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-button, .${P}-modal .gradient-bars-chip) { border: 0; border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); font: inherit; cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-button) { padding: 8px 16px; font-weight: 700; }
+button:where(.${P}-modal .${P}-step) { padding: 0; color: var(--spice-subtext); }
+button:where(.${P}-modal .${P}-share-button) { padding: 4px 12px 4px 10px; font-size: .8125rem; }
+button:where(.${P}-modal .${P}-colour-picker .gradient-bars-button) { padding: 6px 12px; font-size: .875rem; }
+button:where(.${P}-modal .${P}-import-row > .gradient-bars-button) { padding: 4px 14px; font-size: .875rem; }
+button:where(.${P}-modal .gradient-bars-chip) { height: 28px; padding: 0 12px 0 7px; font-size: .8125rem; }
+button:where(.${P}-modal .${P}-save-chip) { padding: 0 12px; color: var(--spice-subtext); }
+button:where(.${P}-modal .gradient-bars-button:hover:not(:disabled), .${P}-modal .gradient-bars-chip:hover:not(:disabled)) { background-color: rgba(var(--spice-rgb-text), .2); color: var(--spice-text); }
+button:where(.${P}-modal .gradient-bars-chip[aria-pressed="true"]) { background-color: color-mix(in srgb, var(--spice-button) 30%, transparent); }
+button:where(.${P}-modal .gradient-bars-chip.gradient-bars-armed) { background-color: color-mix(in srgb, var(--spice-button) 15%, transparent); }
+button:where(.${P}-modal .gradient-bars-button[aria-expanded="true"]) { background-color: rgba(var(--spice-rgb-text), .2); }
+button:where(.${P}-modal .gradient-bars-danger, .${P}-modal .gradient-bars-danger:hover:not(:disabled)) { background-color: color-mix(in srgb, var(--spice-notification-error, #e91429) 15%, transparent); color: var(--spice-notification-error, #e91429); }
+button:where(.${P}-modal .gradient-bars-button:disabled, .${P}-modal .gradient-bars-chip:disabled, .${P}-modal .gradient-bars-segment:disabled) { opacity: .5; cursor: not-allowed; }
+button:where(.${P}-modal .${P}-step:disabled) { opacity: 1; }
+:where(.${P}-modal .${P}-step:disabled > svg) { opacity: .5; }
+button:where(.${P}-modal .gradient-bars-text-button) { padding: 2px 8px; border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+button:where(.${P}-modal .gradient-bars-text-button:hover:not(:disabled)) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
+button:where(.${P}-modal .${P}-undo-button) { padding: 2px 4px; color: var(--spice-text); text-decoration: underline; }
+button:where(.${P}-modal .gradient-bars-icon-button) { border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); cursor: pointer; }
+button:where(.${P}-modal .${P}-eyedropper) { border-radius: 50%; color: var(--spice-text); }
+button:where(.${P}-modal .gradient-bars-icon-button:hover) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
+button:where(.${P}-modal .${P}-hex-copy:hover) { background: none; }
+input:where(.${P}-modal .gradient-bars-field) { height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); font: inherit; font-size: .875rem; text-align: center; }
+input:where(.${P}-modal .gradient-bars-field:focus) { outline: none; box-shadow: inset 0 0 0 1px var(--spice-text); }
+input:where(.${P}-modal .gradient-bars-field[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--spice-notification-error, #e91429); }
+input:where(.${P}-modal .${P}-hex, .${P}-modal .${P}-code-output, .${P}-modal .${P}-code-input) { font-family: ui-monospace, Consolas, monospace; text-align: left; }
+input:where(.${P}-modal .${P}-code-output, .${P}-modal .${P}-code-input) { font-size: .8125rem; }
+input:where(.${P}-modal .${P}-name-field) { padding: 0 12px; text-align: left; }
+button:where(.${P}-modal :is(.gradient-bars-switch, .gradient-bars-segment, .gradient-bars-button, .gradient-bars-chip, .gradient-bars-text-button, .gradient-bars-icon-button):focus-visible) { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+button:where(.${P}-modal :is(.${P}-step, .${P}-hex-copy):focus-visible) { outline-offset: -3px; }
+div:where(.${P}-modal .gradient-bars-popover) { border-radius: 8px; background-color: var(--spice-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); color: var(--spice-text); }
+div:where(.${P}-modal .${P}-menu) { padding: 4px; }
+button:where(.${P}-modal .gradient-bars-menu-item) { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
+button:where(.${P}-modal .gradient-bars-menu-item:hover:not(:disabled), .${P}-modal .gradient-bars-menu-item:focus-visible) { outline: none; background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-menu-item:disabled) { opacity: .5; cursor: default; }
+:where(.${P}-modal .${P}-channel, .${P}-modal .${P}-hex-row) { font-size: .75rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-help) { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-undo) { font-size: .8125rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-code-hint) { margin: 6px 0 0; font-size: .75rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
+`;
+
+// The classes a theme can style (#33), the same in every extension. States: aria-checked
+// (switch, segments), aria-pressed (the chip of the current settings), aria-expanded (Import),
+// aria-invalid (fields), :disabled, gradient-bars-armed (a chip waiting for its second click)
+// and gradient-bars-danger (Reset waiting for its second click).
+export const THEME_CLASSES = ["switch", "segments", "segment", "button", "chip", "text-button", "icon-button", "field", "popover", "menu-item"]
+  .map((name) => `gradient-bars-${name}`);
+
+export const THEME_STATES = ["gradient-bars-armed", "gradient-bars-danger"];
 
 // Two columns from 420 px of content (202 + 16 + 202), stacked below that. Flex-wrap rather
 // than a container query: inline-size containment could collapse a shrink-to-fit modal.
@@ -192,80 +220,80 @@ export function openModal() {
   root.className = `${P}-modal`;
   root.innerHTML = `
     <style>${modalCss()}</style>
-    <div class="${P}-popover ${P}-menu" role="menu" aria-label="Colour actions" hidden>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-duplicate">Duplicate</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-remove">Remove</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-rename" hidden>Rename</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-update-preset" hidden>Update to current colours</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-delete-preset" hidden>Delete</button>
+    <div class="${P}-popover ${P}-menu gradient-bars-popover" role="menu" aria-label="Colour actions" hidden>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-duplicate">Duplicate</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-remove">Remove</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-rename" hidden>Rename</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-update-preset" hidden>Update to current colours</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-delete-preset" hidden>Delete</button>
     </div>
     <span class="${P}-announce" aria-live="polite"></span>
     <div class="${P}-gradient-row">
       <span class="${P}-label" id="${P}-gradient-label">Gradient</span>
-      <button type="button" class="${P}-switch" role="switch" aria-labelledby="${P}-gradient-label"></button>
+      <button type="button" class="${P}-switch gradient-bars-switch" role="switch" aria-labelledby="${P}-gradient-label"></button>
     </div>
     ${optionRowMarkup()}
     <div class="${P}-presets">
       <div class="${P}-presets-row">
         <span class="${P}-label" id="${P}-presets-label">Presets</span>
         <div class="${P}-presets-tools">
-          <button type="button" class="${P}-button ${P}-share-button ${P}-export" title="${EXPORT_TITLE}">${withClass(EXPORT_ICON, `${P}-export-icon`)}${withClass(CHECK_ICON, `${P}-export-check`, true)}<span class="${P}-share-text"><span class="${P}-share-label ${P}-export-label">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${COPIED_LABEL}</span></span></button>
-          <button type="button" class="${P}-button ${P}-share-button ${P}-import" title="${IMPORT_TITLE}" aria-expanded="false" aria-controls="${P}-import-panel">${IMPORT_ICON}<span class="${P}-share-label">Import</span></button>
+          <button type="button" class="${P}-button gradient-bars-button ${P}-share-button ${P}-export" title="${EXPORT_TITLE}">${withClass(EXPORT_ICON, `${P}-export-icon`)}${withClass(CHECK_ICON, `${P}-export-check`, true)}<span class="${P}-share-text"><span class="${P}-share-label ${P}-export-label">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${COPIED_LABEL}</span></span></button>
+          <button type="button" class="${P}-button gradient-bars-button ${P}-share-button ${P}-import" title="${IMPORT_TITLE}" aria-expanded="false" aria-controls="${P}-import-panel">${IMPORT_ICON}<span class="${P}-share-label">Import</span></button>
         </div>
       </div>
       <div class="${P}-chips" role="group" aria-labelledby="${P}-presets-label">
         <div class="${P}-chip-row ${P}-built-in-row"></div>
         <div class="${P}-chip-row ${P}-own-row">
-          <button type="button" class="${P}-chip ${P}-save-chip">+ Save</button>
-          <input type="text" class="${P}-field ${P}-name-field" maxlength="${PRESET_NAME_MAX}" spellcheck="false" autocomplete="off" aria-label="Preset name" hidden>
+          <button type="button" class="${P}-chip ${P}-save-chip gradient-bars-chip">+ Save</button>
+          <input type="text" class="${P}-field gradient-bars-field ${P}-name-field" maxlength="${PRESET_NAME_MAX}" spellcheck="false" autocomplete="off" aria-label="Preset name" hidden>
         </div>
       </div>
       <div class="${P}-code-fallback" hidden>
-        <input type="text" class="${P}-field ${P}-code-output" readonly spellcheck="false" aria-label="Share code (copy it from here)" aria-describedby="${P}-code-hint">
+        <input type="text" class="${P}-field gradient-bars-field ${P}-code-output" readonly spellcheck="false" aria-label="Share code (copy it from here)" aria-describedby="${P}-code-hint">
         <p class="${P}-code-hint" id="${P}-code-hint">${COPY_HINT}</p>
       </div>
       <div class="${P}-import-panel" id="${P}-import-panel" hidden>
         <div class="${P}-import-row">
-          <input type="text" class="${P}-field ${P}-code-input" spellcheck="false" autocomplete="off" placeholder="${CODE_PLACEHOLDER}" aria-label="Paste a share code" aria-describedby="${P}-import-error">
-          <button type="button" class="${P}-button ${P}-import-apply">Apply</button>
+          <input type="text" class="${P}-field gradient-bars-field ${P}-code-input" spellcheck="false" autocomplete="off" placeholder="${CODE_PLACEHOLDER}" aria-label="Paste a share code" aria-describedby="${P}-import-error">
+          <button type="button" class="${P}-button gradient-bars-button ${P}-import-apply">Apply</button>
         </div>
         <p class="${P}-import-error" id="${P}-import-error" aria-live="polite"></p>
       </div>
-      <p class="${P}-undo" aria-live="polite"><span class="${P}-undo-text"></span><button type="button" class="${P}-text-button ${P}-undo-button" hidden>Undo</button></p>
+      <p class="${P}-undo" aria-live="polite"><span class="${P}-undo-text"></span><button type="button" class="${P}-text-button gradient-bars-text-button ${P}-undo-button" hidden>Undo</button></p>
     </div>
     ${previewMarkup()}
     <div class="${P}-dots">
       <div class="${P}-stops"></div>
       <div class="${P}-stepper" role="group" aria-label="Colours">
-        <button type="button" class="${P}-step ${P}-minus" aria-label="${REMOVE_LABEL}" title="${REMOVE_LABEL}">${MINUS_ICON}</button>
-        <button type="button" class="${P}-step ${P}-plus" aria-label="${ADD_LABEL}" title="${ADD_LABEL}">${PLUS_ICON}</button>
+        <button type="button" class="${P}-step gradient-bars-button ${P}-minus" aria-label="${REMOVE_LABEL}" title="${REMOVE_LABEL}">${MINUS_ICON}</button>
+        <button type="button" class="${P}-step gradient-bars-button ${P}-plus" aria-label="${ADD_LABEL}" title="${ADD_LABEL}">${PLUS_ICON}</button>
       </div>
     </div>
     <div class="${P}-colour-picker" role="group" aria-label="Selected colour">
       <div class="${P}-sv" role="slider" tabindex="0" aria-label="Saturation and brightness"><div class="${P}-sv-handle"></div></div>
       <div class="${P}-controls">
         <div class="${P}-tools">
-          ${window.EyeDropper ? `<button type="button" class="${P}-eyedropper" aria-label="Pick a colour from the screen" title="Pick a colour from the screen">${EYEDROPPER_ICON}</button>` : ""}
+          ${window.EyeDropper ? `<button type="button" class="${P}-eyedropper gradient-bars-icon-button" aria-label="Pick a colour from the screen" title="Pick a colour from the screen">${EYEDROPPER_ICON}</button>` : ""}
           <div class="${P}-swatch"></div>
           <div class="${P}-hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><div class="${P}-hue-handle"></div></div>
         </div>
         <div class="${P}-rgb">
           ${["Red", "Green", "Blue"].map((name) =>
-            `<label class="${P}-channel"><input type="text" class="${P}-field ${P}-channel-input" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${name}"><span>${name[0]}</span></label>`
+            `<label class="${P}-channel"><input type="text" class="${P}-field gradient-bars-field ${P}-channel-input" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${name}"><span>${name[0]}</span></label>`
           ).join("")}
         </div>
         <div class="${P}-hex-row">
           <label for="${P}-hex-input">HEX:</label>
           <span class="${P}-hex-wrap">
-            <input type="text" class="${P}-field ${P}-hex" id="${P}-hex-input" spellcheck="false" autocomplete="off" maxlength="7" aria-label="Hex code">
-            <button type="button" class="${P}-hex-copy" aria-label="${HEX_COPY_LABEL}" title="${HEX_COPY_LABEL}">${withClass(COPY_ICON, `${P}-hex-copy-icon`)}${withClass(CHECK_ICON, `${P}-hex-copy-check`, true)}</button>
+            <input type="text" class="${P}-field gradient-bars-field ${P}-hex" id="${P}-hex-input" spellcheck="false" autocomplete="off" maxlength="7" aria-label="Hex code">
+            <button type="button" class="${P}-hex-copy gradient-bars-icon-button" aria-label="${HEX_COPY_LABEL}" title="${HEX_COPY_LABEL}">${withClass(COPY_ICON, `${P}-hex-copy-icon`)}${withClass(CHECK_ICON, `${P}-hex-copy-check`, true)}</button>
           </span>
         </div>
-        <button type="button" class="${P}-button ${P}-use-theme">${THEME_LABELS.off}</button>
+        <button type="button" class="${P}-button gradient-bars-button ${P}-use-theme">${THEME_LABELS.off}</button>
       </div>
     </div>
     <div class="${P}-actions">
-      <button type="button" class="${P}-button ${P}-reset"><span class="${P}-reset-label" aria-live="polite">Reset</span><span class="${P}-reset-sizer" aria-hidden="true">${RESET_CONFIRM_LABEL}</span></button>
+      <button type="button" class="${P}-button gradient-bars-button ${P}-reset"><span class="${P}-reset-label" aria-live="polite">Reset</span><span class="${P}-reset-sizer" aria-hidden="true">${RESET_CONFIRM_LABEL}</span></button>
     </div>
     <p class="${P}-help">${HELP_LINES.join("<br>")}</p>`;
 

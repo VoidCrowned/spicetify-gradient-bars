@@ -16,12 +16,6 @@ import { appliedTextColour, gradientSamples, pickTextColour, recalcTextColour, s
 
 export const OPTION_ROW_CSS = HOVER_ROW_CSS + `
 .gcb-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.gcb-modes { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.gcb-mode { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
-.gcb-mode[aria-checked="true"] { background-color: var(--spice-button); }
-.gcb-mode.gcb-on-light { color: var(--spice-main); }
-.gcb-mode:hover:not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.gcb-mode:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 .gcb-preview { display: flex; align-items: center; justify-content: flex-end; gap: 8px; box-sizing: border-box; height: 24px; padding: 0 12px; border-radius: 4px; overflow: hidden; font-size: .875rem; font-weight: 700; white-space: nowrap; }
 .gcb-preview-icon { flex: none; }
 `;
@@ -30,8 +24,8 @@ export function optionRowMarkup() {
   return `
     <div class="gcb-text">
       <span class="gcb-label" id="gcb-text-label">Text colour</span>
-      <div class="gcb-modes" role="radiogroup" aria-labelledby="gcb-text-label">
-        ${TEXT_MODES.map((mode) => `<button type="button" class="gcb-mode" role="radio" data-mode="${mode}">${TEXT_LABELS[mode]}</button>`).join("")}
+      <div class="gcb-modes gradient-bars-segments" role="radiogroup" aria-labelledby="gcb-text-label">
+        ${TEXT_MODES.map((mode) => `<button type="button" class="gcb-mode gradient-bars-segment" role="radio" data-mode="${mode}">${TEXT_LABELS[mode]}</button>`).join("")}
       </div>
     </div>` + hoverRowMarkup();
 }

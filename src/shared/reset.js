@@ -18,7 +18,7 @@ export function enableReset(m) {
   const disarm = () => {
     clearTimeout(timer);
     timer = 0;
-    button.classList.remove(`${P}-armed`);
+    button.classList.remove(`${P}-armed`, "gradient-bars-armed", "gradient-bars-danger");
     m.resetLabel.textContent = "Reset";
   };
   button.addEventListener("click", () => {
@@ -27,7 +27,7 @@ export function enableReset(m) {
       resetSettings();
       return;
     }
-    button.classList.add(`${P}-armed`);
+    button.classList.add(`${P}-armed`, "gradient-bars-armed", "gradient-bars-danger"); // themes: #33
     m.resetLabel.textContent = RESET_CONFIRM_LABEL;
     timer = setTimeout(disarm, RESET_CONFIRM_MS);
   });

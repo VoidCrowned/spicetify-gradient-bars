@@ -2,6 +2,10 @@
 
 Releases are tagged per extension (`gpb-v…`, `gcb-v…`, `gb-v…`). Older releases are in the old repos' changelogs: [Gradient Progress Bar](https://github.com/VoidCrowned/spicetify-gradient-progress-bar/blob/main/CHANGELOG.md) (up to v1.7.0) and [Gradient Connect Bar](https://github.com/VoidCrowned/spicetify-gradient-connect-bar/blob/main/CHANGELOG.md) (v1.0.0).
 
+## Unreleased
+
+- The settings window takes your theme's look: buttons, chips, option rows, switches, fields and menus carry `gradient-bars-*` classes that a theme can style, and the extensions' own look gives way to it ([#33](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/33)). [The Void](https://github.com/VoidCrowned/spicetify-theme-the-void) styles them. Without such a theme the window has a plainer look: no outlines, no pill shapes.
+
 ## Gradient Progress Bar 1.9.0, Gradient Connect Bar 1.1.0, Gradient Bars 1.1.0 (6 Dec 2026)
 
 - New setting **Hover**: *Brighten* lights the bar up a little while you hover it; on the Connect bar, *Glow* adds a soft glow in the bar's own colours ([#3](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/3), [#8](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/8)). Off by default; presets and share codes don't include it, so applying one keeps your choice. No transition if your system asks for reduced motion.

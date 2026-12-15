@@ -43,20 +43,14 @@ export function watchReducedMotion(apply) {
 
 export const HOVER_ROW_CSS = `
 .${P}-hover { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.${P}-hover-options { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-hover-option { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
-.${P}-hover-option[aria-checked="true"] { background-color: var(--spice-button); }
-.${P}-hover-option.${P}-on-light { color: var(--spice-main); }
-.${P}-hover-option:hover:not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-hover-option:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-`;
+`; // the radio buttons' look is the shared fallback (gradient-bars-segment, shared/modal.js, #33)
 
 export function hoverRowMarkup() {
   return `
     <div class="${P}-hover">
       <span class="${P}-label" id="${P}-hover-label">Hover</span>
-      <div class="${P}-hover-options" role="radiogroup" aria-labelledby="${P}-hover-label">
-        ${HOVER_MODES.map((mode) => `<button type="button" class="${P}-hover-option" role="radio" data-hover="${mode}">${HOVER_LABELS[mode]}</button>`).join("")}
+      <div class="${P}-hover-options gradient-bars-segments" role="radiogroup" aria-labelledby="${P}-hover-label">
+        ${HOVER_MODES.map((mode) => `<button type="button" class="${P}-hover-option gradient-bars-segment" role="radio" data-hover="${mode}">${HOVER_LABELS[mode]}</button>`).join("")}
       </div>
     </div>`;
 }
