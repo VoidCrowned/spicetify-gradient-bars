@@ -8,7 +8,7 @@ Released from `main`.
 
 - [x] Settings window: theme classes and a plain fallback look; The Void styles it ([#33](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/33))
 - [x] Test build checked
-- [ ] Releases GPB 1.10.0, GCB 1.2.0, GB 1.2.0 ([#37](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/37))
+- [x] Releases GPB 1.10.0, GCB 1.2.0, GB 1.2.0 ([#37](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/37))
 
 ## Done: hover effect (6 Dec 2026)
 
