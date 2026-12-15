@@ -2,7 +2,7 @@
 
 import { clipboardSources } from "../shared/clipboard.js";
 import { CODE_PREFIX, encodeCode, toBase64Url } from "../shared/codes.js";
-import { computedRgb, contrast, hexToRgb, hsvToHex, luminance, parseRgb, resolveStop, rgbToHex, themeHex, toHex } from "../shared/colour.js";
+import { contrast, hexToRgb, hsvToHex, luminance, parseRgb, resolveStop, rgbToHex, themeHex, toHex } from "../shared/colour.js";
 import { MAX_PRESETS, MAX_STOPS, PRESETS_VERSION, PRESET_NAME_MAX, SAVE_DELAY, THEME_COLOUR } from "../shared/constants.js";
 import { ENTRY_ICON, SELF, joinGradientBars, menuItemUsable, menuRegistered, shared } from "../shared/entry.js";
 import { ADD_FULL_LABEL, ADD_LABEL, PICKER_COLUMNS_MIN, REMOVE_LABEL, THEME_LABELS, closeModal, liveObservers, modal, modalCss, openModal } from "../shared/modal.js";
@@ -11,7 +11,7 @@ import { APPLY_LABEL, COPIED_LABEL, COPIED_MS, EXPORT_LABEL, EXPORT_TITLE, IMPOR
 import { BUILT_IN_PRESETS, addPreset, deletePreset, loadPresets, matchesPreset, presetSettings, presets, renamePreset, sameSettings, savePresets, setPresets, uniqueName, updatePreset } from "../shared/presets.js";
 import { RESET_CONFIRM_LABEL, RESET_CONFIRM_MS } from "../shared/reset.js";
 import { BRIGHTEN, GLOW_BLUR } from "../shared/hover.js";
-import { BLUE, GREEN, PROBE, RED, checkHoverRow, computedHex, custom, styleText, theme, tick, waitFor, withoutTransitions } from "../shared/selftest.js";
+import { BLUE, GREEN, PROBE, RED, checkHoverRow, checkThemeClasses, computedHex, custom, styleText, theme, themed, tick, waitFor, withoutTransitions } from "../shared/selftest.js";
 import { presetsKey, settingsKey } from "../shared/keys.js";
 import { createResults, summarise } from "../shared/report.js";
 import { loadSettings, setSettings, settings, update } from "../shared/settings.js";
@@ -996,6 +996,7 @@ export async function runChecks(check, skip, rootStyle, restoreButton) {
       rootStyle.setProperty("--spice-button", probe, "important");
       await sleep(250); // the :root observer and the re-render; the buttons' fade is off for this check (#12)
       const checked = m.textButtons.find((b) => b.getAttribute("aria-checked") === "true");
+      if (themed(checked)) continue; // the theme's look, not the fallback (#33)
       const fill = parseRgb(getComputedStyle(checked).backgroundColor);
       const label = parseRgb(getComputedStyle(checked).color);
       const want = hexToRgb(probe);
@@ -1007,7 +1008,7 @@ export async function runChecks(check, skip, rootStyle, restoreButton) {
   restoreButton();
   await sleep(250);
   check(11, "The checked text colour button is filled with a runtime --spice-button; its label reaches 4.5:1 on a dark and a light probe",
-    !fillProblems.length, fillProblems.join("; ") || "both probes fine");
+    !fillProblems.length, fillProblems.join("; ") || (themed(m.textButtons[0]) ? "styled by the theme (#33)" : "both probes fine"));
 
   // ── Presets and share codes (GCB #29, GCB #36) ──
   // Store and codes first: pure functions on crafted raw values, counting [gcb] warnings per load.
@@ -1172,15 +1173,15 @@ export async function runChecks(check, skip, rootStyle, restoreButton) {
     const cs = getComputedStyle(el);
     const svg = el.querySelector("svg");
     const problems = [];
-    if (!(parseFloat(cs.borderTopWidth) >= 1) || cs.borderTopStyle !== "solid") problems.push(`${label}: border ${cs.borderTopWidth} ${cs.borderTopStyle}`);
     if (!svg || el.firstElementChild !== svg || Math.abs(svg.getBoundingClientRect().width - 14) > 0.5) problems.push(`${label}: icon`);
     const shownLabel = el.querySelector(".gcb-share-label")?.textContent;
     if (shownLabel !== label || el.title !== title) problems.push(`${label}: label "${shownLabel}", title "${el.title}"`);
-    if (parseInt(cs.fontWeight, 10) < 700 || cs.borderTopLeftRadius === "0px") problems.push(`${label}: weight ${cs.fontWeight}, radius ${cs.borderTopLeftRadius}`);
+    if (!themed(el) && parseInt(cs.fontWeight, 10) < 700) problems.push(`${label}: weight ${cs.fontWeight}`);
     return problems;
   });
-  check(36, "Export and Import are outlined pills with a 14 px icon first, bold labels and their titles", !shareProblems.length,
+  check(36, "Export and Import are buttons with a 14 px icon first, bold labels and their titles", !shareProblems.length,
     shareProblems.join("; ") || "both fine");
+  await checkThemeClasses(check, m); // #33
   const chipSwatch = chipOf("b:aurora")?.querySelector(".gcb-chip-swatch");
   const swatchRect = chipSwatch?.getBoundingClientRect();
   const rowIds = (row) => [...row.querySelectorAll(".gcb-chip")].filter((el) => !el.hidden)
@@ -1244,12 +1245,15 @@ export async function runChecks(check, skip, rootStyle, restoreButton) {
       selectionIs(settings.stops[0].id) && chipOf("b:fairy") === fairy && fairy.isConnected && stripShows(settings),
     `${settings.textColour}, ${settings.stops.map((x) => x.color).join(", ")}; ${selection()}`);
   stillOpen("applying a preset");
-  const fairyBorder = parseRgb(getComputedStyle(fairy).borderTopColor);
-  const buttonColour = computedRgb(m.root, "var(--spice-button)");
-  check(29, "The active chip is marked (aria-pressed, --spice-button border); a built-in matches by colours only, whatever the text colour",
-    pressed() === "b:fairy" && !!fairyBorder && !!buttonColour && fairyBorder.every((v, i) => Math.abs(v - buttonColour[i]) <= 1) &&
-      matchesPreset(BUILT_IN_PRESETS[4], { ...settings, textColour: "black" }),
-    `pressed ${pressed()}, border ${getComputedStyle(fairy).borderTopColor}`);
+  const pressedProbe = document.createElement("span"); // the fallback's tint, computed the same way
+  pressedProbe.style.backgroundColor = "color-mix(in srgb, var(--spice-button) 30%, transparent)";
+  m.root.append(pressedProbe);
+  const pressedTint = getComputedStyle(pressedProbe).backgroundColor;
+  pressedProbe.remove();
+  const fairyBg = await withoutTransitions([fairy], async () => getComputedStyle(fairy).backgroundColor);
+  check(29, "The active chip is marked (aria-pressed, the accent at 30 % unless the theme styles it); a built-in matches by colours only, whatever the text colour",
+    pressed() === "b:fairy" && (themed(fairy) || fairyBg === pressedTint) && matchesPreset(BUILT_IN_PRESETS[4], { ...settings, textColour: "black" }),
+    `pressed ${pressed()}, background ${themed(fairy) ? "styled by the theme" : `${fairyBg} (expected ${pressedTint})`}`);
   check(29, "Undo line after applying: 'Applied \"Fairy\" · Undo' in a polite live region", undoShows('Applied "Fairy"'), undoState());
   const fairyApplied = JSON.stringify(settings);
   realClick(fairy);

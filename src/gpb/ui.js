@@ -15,14 +15,8 @@ import { MODES } from "./settings.js";
 export const OPTION_ROW_CSS = HOVER_ROW_CSS + `
 .gpb-spread { display: flex; flex-direction: column; gap: 8px; }
 .gpb-spread-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.gpb-modes { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.gpb-mode { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer; transition: background-color .15s; }
-.gpb-mode[aria-checked="true"] { background-color: var(--spice-button); }
-.gpb-mode.gpb-on-light { color: var(--spice-main); }
-.gpb-mode:hover:not(:disabled):not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.gpb-mode:disabled { opacity: .5; cursor: not-allowed; }
-.gpb-mode:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.gpb-spread-hint { margin: 0; font-size: .75rem; line-height: 1.4; color: var(--spice-subtext); }
+.gpb-spread-hint { margin: 0; }
+p:where(.gpb-modal .gpb-spread-hint) { font-size: .75rem; line-height: 1.4; color: var(--spice-subtext); }
 .gpb-preview { height: 8px; border-radius: 4px; }
 `;
 
@@ -31,8 +25,8 @@ export function optionRowMarkup() {
     <div class="gpb-spread">
       <div class="gpb-spread-row">
         <span class="gpb-label" id="gpb-spread-label">Spread</span>
-        <div class="gpb-modes" role="radiogroup" aria-labelledby="gpb-spread-label" aria-describedby="gpb-spread-hint">
-          ${MODES.map((mode) => `<button type="button" class="gpb-mode" role="radio" data-mode="${mode}">${MODE_LABELS[mode]}</button>`).join("")}
+        <div class="gpb-modes gradient-bars-segments" role="radiogroup" aria-labelledby="gpb-spread-label" aria-describedby="gpb-spread-hint">
+          ${MODES.map((mode) => `<button type="button" class="gpb-mode gradient-bars-segment" role="radio" data-mode="${mode}">${MODE_LABELS[mode]}</button>`).join("")}
         </div>
       </div>
       <p class="gpb-spread-hint" id="gpb-spread-hint"></p>

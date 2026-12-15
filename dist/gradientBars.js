@@ -468,7 +468,7 @@
     const disarm = () => {
       clearTimeout(timer);
       timer = 0;
-      button.classList.remove(`${P}-armed`);
+      button.classList.remove(`${P}-armed`, "gradient-bars-armed", "gradient-bars-danger");
       m.resetLabel.textContent = "Reset";
     };
     button.addEventListener("click", () => {
@@ -477,7 +477,7 @@
         resetSettings();
         return;
       }
-      button.classList.add(`${P}-armed`);
+      button.classList.add(`${P}-armed`, "gradient-bars-armed", "gradient-bars-danger");
       m.resetLabel.textContent = RESET_CONFIRM_LABEL;
       timer = setTimeout(disarm, RESET_CONFIRM_MS);
     });
@@ -658,7 +658,7 @@
   }
   function armChip(m, chip, preset) {
     disarmChip(m);
-    chip.classList.add(`${P}-armed`);
+    chip.classList.add(`${P}-armed`, "gradient-bars-armed");
     chip.querySelector(`.${P}-chip-label`).textContent = APPLY_LABEL;
     chip.setAttribute("aria-label", `Apply "${preset.name}"?`);
     m.armed = { chip, name: preset.name, settings: presetSettings(preset) };
@@ -670,7 +670,7 @@
     const { chip } = m.armed;
     m.armed = null;
     const name = presetById(chip.dataset.preset)?.name ?? "";
-    chip.classList.remove(`${P}-armed`);
+    chip.classList.remove(`${P}-armed`, "gradient-bars-armed");
     chip.querySelector(`.${P}-chip-label`).textContent = name;
     chip.setAttribute("aria-label", name);
     if (modal !== m) return;
@@ -757,7 +757,7 @@
   function presetChip(preset) {
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = `${P}-chip ${P}-preset-chip`;
+    chip.className = `${P}-chip ${P}-preset-chip gradient-bars-chip`;
     chip.dataset.preset = preset.id;
     chip.setAttribute("aria-pressed", "false");
     chip.setAttribute("aria-label", preset.name);
@@ -1299,15 +1299,10 @@ ${REORDER_HINT}` : "");
   // src/shared/modal.js
   function modalCss() {
     return `
-.${P}-modal { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; color: var(--spice-text); }
+.${P}-modal { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; }
 .${P}-modal [hidden] { display: none; }
 .${P}-gradient-row { display: flex; align-items: center; justify-content: space-between; }
-.${P}-label { font-weight: 700; }
-.${P}-switch { position: relative; flex: none; width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background-color: rgba(var(--spice-rgb-text), .3); cursor: pointer; transition: background-color .15s; }
-.${P}-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--spice-text); transition: transform .15s; }
-.${P}-switch[aria-checked="true"] { background-color: var(--spice-button); }
-.${P}-switch[aria-checked="true"]::after { transform: translateX(18px); }
-.${P}-switch:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+.${P}-switch { position: relative; flex: none; }
 ${OPTION_ROW_CSS.trim()}
 .${P}-dots { display: flex; align-items: flex-end; gap: 10px; }
 .${P}-stops { position: relative; display: flex; flex-wrap: wrap; gap: 14px; padding: 4px; }
@@ -1316,97 +1311,118 @@ ${OPTION_ROW_CSS.trim()}
 .${P}-stop.${P}-unused { opacity: .5; }
 .${P}-stop.${P}-dragging { opacity: .3; }
 .${P}-announce { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.${P}-stepper { flex: none; display: flex; height: 32px; margin: 4px 0; }
-.${P}-step { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 100%; margin: 0; padding: 0; border: 1px solid rgba(var(--spice-rgb-text), .3); background: none; color: var(--spice-subtext); cursor: pointer; }
-.${P}-minus { border-radius: 16px 0 0 16px; }
-.${P}-plus { margin-left: -1px; border-left-color: transparent; border-radius: 0 16px 16px 0; }
-.${P}-step:hover:not(:disabled) { border-color: var(--spice-text); color: var(--spice-text); }
-.${P}-plus:hover:not(:disabled) { position: relative; z-index: 1; }
-.${P}-step:disabled { cursor: not-allowed; }
-.${P}-step:disabled > svg { opacity: .5; }
-.${P}-step:focus-visible { outline: 2px solid var(--spice-text); outline-offset: -3px; }
+.${P}-stepper { flex: none; display: flex; gap: 2px; height: 32px; margin: 4px 0; }
+.${P}-step { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 100%; margin: 0; padding: 0; }
 .${P}-marker { position: absolute; width: 2px; height: 32px; border-radius: 1px; background-color: var(--spice-button); pointer-events: none; }
-.${P}-button { align-self: flex-start; padding: 8px 16px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-weight: 700; cursor: pointer; }
-.${P}-button:hover:not(:disabled) { border-color: var(--spice-text); }
-.${P}-button:disabled { opacity: .5; cursor: not-allowed; }
-.${P}-button:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.${P}-share-button { display: inline-flex; align-items: center; align-self: center; gap: 6px; padding: 4px 12px 4px 10px; font-size: .8125rem; }
+.${P}-button { align-self: flex-start; }
+.${P}-share-button { display: inline-flex; align-items: center; align-self: center; gap: 6px; }
 .${P}-share-button > svg { flex: none; }
 .${P}-share-text { display: inline-grid; justify-items: center; }
 .${P}-share-text > span { grid-area: 1 / 1; }
-.${P}-share-button[aria-expanded="true"] { border-color: var(--spice-text); }
 .${P}-actions { display: flex; justify-content: center; align-items: center; }
 .${P}-actions > .${P}-button { align-self: center; }
 .${P}-reset { display: inline-grid; justify-items: center; }
 .${P}-reset > span { grid-area: 1 / 1; }
 .${P}-reset-sizer { visibility: hidden; }
-.${P}-reset.${P}-armed, .${P}-reset.${P}-armed:hover:not(:disabled) { border-color: var(--spice-notification-error, #e91429); color: var(--spice-notification-error, #e91429); }
-.${P}-help { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--spice-subtext); }
-.${P}-popover { position: fixed; z-index: 10; box-sizing: border-box; border-radius: 8px; background-color: var(--spice-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); color: var(--spice-text); }
+.${P}-popover { position: fixed; z-index: 10; box-sizing: border-box; }
 .${P}-popover[hidden] { display: none; }
-.${P}-menu { display: flex; flex-direction: column; min-width: 140px; padding: 4px; }
-.${P}-menu-item { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
-.${P}-menu-item:hover:not(:disabled), .${P}-menu-item:focus-visible { outline: none; background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-menu-item:disabled { opacity: .5; cursor: default; }
+.${P}-menu { display: flex; flex-direction: column; min-width: 140px; }
 .${P}-colour-picker { display: flex; flex-wrap: wrap; gap: 16px; }
 .${P}-sv { position: relative; flex: 1 1 202px; min-height: 150px; border-radius: 4px; background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); cursor: crosshair; touch-action: none; }
 .${P}-sv-handle, .${P}-hue-handle { position: absolute; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
 .${P}-sv-handle { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 .${P}-controls { flex: 1 1 202px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .${P}-tools { display: flex; align-items: center; gap: 10px; }
-.${P}-eyedropper { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--spice-text); cursor: pointer; }
-.${P}-eyedropper:hover { background-color: rgba(var(--spice-rgb-text), .1); }
+.${P}-eyedropper { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; }
 .${P}-swatch { flex: none; box-sizing: border-box; width: 24px; height: 24px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 50%; }
 .${P}-hue { position: relative; flex: 1; height: 12px; border-radius: 6px; background-image: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: pointer; touch-action: none; }
 .${P}-hue-handle { top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
-.${P}-sv:focus-visible, .${P}-hue:focus-visible, .${P}-eyedropper:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+.${P}-sv:focus-visible, .${P}-hue:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 .${P}-rgb { display: flex; gap: 8px; }
-.${P}-channel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-hex-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-field { width: 100%; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 6px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .08); color: var(--spice-text); font: inherit; font-size: .875rem; text-align: center; }
-.${P}-field:focus { outline: none; border-color: var(--spice-text); }
-.${P}-field[aria-invalid="true"] { border-color: var(--spice-notification-error, #e91429); }
+.${P}-channel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.${P}-hex-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.${P}-field { width: 100%; min-width: 0; box-sizing: border-box; }
 .${P}-hex-wrap { position: relative; flex: none; display: flex; }
-.${P}-hex { flex: none; width: calc(10ch + 24px); padding-right: 28px; font-family: ui-monospace, Consolas, monospace; text-align: left; }
-.${P}-hex-copy { position: absolute; top: 50%; right: 2px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: -12px 0 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); cursor: pointer; }
-.${P}-hex-copy:hover { color: var(--spice-text); }
-.${P}-hex-copy:focus-visible { outline: 2px solid var(--spice-text); outline-offset: -1px; }
-.${P}-colour-picker .${P}-button { align-self: stretch; padding: 6px 12px; font-size: .875rem; }
+.${P}-hex { flex: none; width: calc(10ch + 24px); padding-right: 28px; }
+.${P}-hex-copy { position: absolute; top: 50%; right: 2px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: -12px 0 0; padding: 0; }
+.${P}-colour-picker .${P}-button { align-self: stretch; }
 .${P}-presets > * { margin: 0; }
 .${P}-presets > * + * { margin-top: 8px; }
 .${P}-presets > .${P}-undo:not(.${P}-has-status) { margin-top: 0; }
 .${P}-presets-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.${P}-text-button { display: inline-grid; padding: 2px 8px; border: 0; border-radius: 500px; background: none; color: var(--spice-subtext); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+.${P}-text-button { display: inline-grid; }
 .${P}-text-button > span { grid-area: 1 / 1; }
-.${P}-text-button:hover:not(:disabled) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
-.${P}-text-button:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 1px; }
 .${P}-sizer { visibility: hidden; }
 .${P}-chips { display: flex; flex-direction: column; gap: 8px; }
 .${P}-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.${P}-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 28px; padding: 0 12px 0 7px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .8125rem; cursor: pointer; }
-.${P}-chip:hover:not(:disabled) { border-color: var(--spice-text); }
-.${P}-chip[aria-pressed="true"], .${P}-chip[aria-pressed="true"]:hover:not(:disabled), .${P}-chip.${P}-armed, .${P}-chip.${P}-armed:hover:not(:disabled) { border-color: var(--spice-button); }
-.${P}-chip.${P}-armed { background-color: color-mix(in srgb, var(--spice-button) 20%, transparent); }
-.${P}-chip:disabled { opacity: .5; cursor: not-allowed; }
-.${P}-chip:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.${P}-save-chip { padding: 0 12px; color: var(--spice-subtext); }
-.${P}-save-chip:hover:not(:disabled) { color: var(--spice-text); }
+.${P}-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; }
 .${P}-chip-swatch { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .${P}-chip-text { display: inline-grid; justify-items: center; }
 .${P}-chip-text > span { grid-area: 1 / 1; white-space: nowrap; }
-.${P}-name-field { flex: none; width: 18ch; height: 28px; padding: 0 12px; border-radius: 500px; text-align: left; }
-.${P}-undo { font-size: .8125rem; color: var(--spice-subtext); }
+.${P}-name-field { flex: none; width: 18ch; }
 .${P}-presets-tools { display: flex; align-items: center; gap: 8px; }
-.${P}-code-hint { margin: 6px 0 0; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-code-output, .${P}-code-input { font-family: ui-monospace, Consolas, monospace; font-size: .8125rem; text-align: left; }
 .${P}-import-row { display: flex; align-items: center; gap: 8px; }
 .${P}-import-row > .${P}-code-input { flex: 1; }
-.${P}-import-row > .${P}-button { flex: none; align-self: center; padding: 4px 14px; font-size: .875rem; }
-.${P}-import-error { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
+.${P}-import-row > .${P}-button { flex: none; align-self: center; }
 .${P}-import-error:not(:empty) { margin-top: 6px; }
-.${P}-undo-button { padding: 2px 4px; color: var(--spice-text); text-decoration: underline; }
+${FALLBACK_CSS}
 `;
   }
+  var FALLBACK_CSS = `
+div:where(.${P}-modal) { color: var(--spice-text); }
+span:where(.${P}-modal .${P}-label) { font-weight: 700; }
+button:where(.${P}-modal .gradient-bars-switch) { width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background-color: rgba(var(--spice-rgb-text), .3); cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-switch)::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--spice-text); transition: transform .15s; }
+button:where(.${P}-modal .gradient-bars-switch[aria-checked="true"]) { background-color: var(--spice-button); }
+button:where(.${P}-modal .gradient-bars-switch[aria-checked="true"])::after { transform: translateX(18px); }
+div:where(.${P}-modal .gradient-bars-segments) { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-segment) { padding: 4px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-segment[aria-checked="true"]) { background-color: var(--spice-button); }
+button:where(.${P}-modal .gradient-bars-segment[aria-checked="true"].${P}-on-light) { color: var(--spice-main); }
+button:where(.${P}-modal .gradient-bars-segment:hover:not(:disabled):not([aria-checked="true"])) { background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-button, .${P}-modal .gradient-bars-chip) { border: 0; border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); font: inherit; cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-button) { padding: 8px 16px; font-weight: 700; }
+button:where(.${P}-modal .${P}-step) { padding: 0; color: var(--spice-subtext); }
+button:where(.${P}-modal .${P}-share-button) { padding: 4px 12px 4px 10px; font-size: .8125rem; }
+button:where(.${P}-modal .${P}-colour-picker .gradient-bars-button) { padding: 6px 12px; font-size: .875rem; }
+button:where(.${P}-modal .${P}-import-row > .gradient-bars-button) { padding: 4px 14px; font-size: .875rem; }
+button:where(.${P}-modal .gradient-bars-chip) { height: 28px; padding: 0 12px 0 7px; font-size: .8125rem; }
+button:where(.${P}-modal .${P}-save-chip) { padding: 0 12px; color: var(--spice-subtext); }
+button:where(.${P}-modal .gradient-bars-button:hover:not(:disabled), .${P}-modal .gradient-bars-chip:hover:not(:disabled)) { background-color: rgba(var(--spice-rgb-text), .2); color: var(--spice-text); }
+button:where(.${P}-modal .gradient-bars-chip[aria-pressed="true"]) { background-color: color-mix(in srgb, var(--spice-button) 30%, transparent); }
+button:where(.${P}-modal .gradient-bars-chip.gradient-bars-armed) { background-color: color-mix(in srgb, var(--spice-button) 15%, transparent); }
+button:where(.${P}-modal .gradient-bars-button[aria-expanded="true"]) { background-color: rgba(var(--spice-rgb-text), .2); }
+button:where(.${P}-modal .gradient-bars-danger, .${P}-modal .gradient-bars-danger:hover:not(:disabled)) { background-color: color-mix(in srgb, var(--spice-notification-error, #e91429) 15%, transparent); color: var(--spice-notification-error, #e91429); }
+button:where(.${P}-modal .gradient-bars-button:disabled, .${P}-modal .gradient-bars-chip:disabled, .${P}-modal .gradient-bars-segment:disabled) { opacity: .5; cursor: not-allowed; }
+button:where(.${P}-modal .${P}-step:disabled) { opacity: 1; }
+:where(.${P}-modal .${P}-step:disabled > svg) { opacity: .5; }
+button:where(.${P}-modal .gradient-bars-text-button) { padding: 2px 8px; border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+button:where(.${P}-modal .gradient-bars-text-button:hover:not(:disabled)) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
+button:where(.${P}-modal .${P}-undo-button) { padding: 2px 4px; color: var(--spice-text); text-decoration: underline; }
+button:where(.${P}-modal .gradient-bars-icon-button) { border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); cursor: pointer; }
+button:where(.${P}-modal .${P}-eyedropper) { border-radius: 50%; color: var(--spice-text); }
+button:where(.${P}-modal .gradient-bars-icon-button:hover) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
+button:where(.${P}-modal .${P}-hex-copy:hover) { background: none; }
+input:where(.${P}-modal .gradient-bars-field) { height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); font: inherit; font-size: .875rem; text-align: center; }
+input:where(.${P}-modal .gradient-bars-field:focus) { outline: none; box-shadow: inset 0 0 0 1px var(--spice-text); }
+input:where(.${P}-modal .gradient-bars-field[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--spice-notification-error, #e91429); }
+input:where(.${P}-modal .${P}-hex, .${P}-modal .${P}-code-output, .${P}-modal .${P}-code-input) { font-family: ui-monospace, Consolas, monospace; text-align: left; }
+input:where(.${P}-modal .${P}-code-output, .${P}-modal .${P}-code-input) { font-size: .8125rem; }
+input:where(.${P}-modal .${P}-name-field) { padding: 0 12px; text-align: left; }
+button:where(.${P}-modal :is(.gradient-bars-switch, .gradient-bars-segment, .gradient-bars-button, .gradient-bars-chip, .gradient-bars-text-button, .gradient-bars-icon-button):focus-visible) { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+button:where(.${P}-modal :is(.${P}-step, .${P}-hex-copy):focus-visible) { outline-offset: -3px; }
+div:where(.${P}-modal .gradient-bars-popover) { border-radius: 8px; background-color: var(--spice-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); color: var(--spice-text); }
+div:where(.${P}-modal .${P}-menu) { padding: 4px; }
+button:where(.${P}-modal .gradient-bars-menu-item) { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
+button:where(.${P}-modal .gradient-bars-menu-item:hover:not(:disabled), .${P}-modal .gradient-bars-menu-item:focus-visible) { outline: none; background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-menu-item:disabled) { opacity: .5; cursor: default; }
+:where(.${P}-modal .${P}-channel, .${P}-modal .${P}-hex-row) { font-size: .75rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-help) { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-undo) { font-size: .8125rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-code-hint) { margin: 6px 0 0; font-size: .75rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
+`;
+  var THEME_CLASSES = ["switch", "segments", "segment", "button", "chip", "text-button", "icon-button", "field", "popover", "menu-item"].map((name) => `gradient-bars-${name}`);
   var PICKER_COLUMNS_MIN = 420;
   var REORDER_HINT = "Drag or Alt+←/→ to reorder";
   var ADD_LABEL = "Add colour";
@@ -1441,80 +1457,80 @@ ${OPTION_ROW_CSS.trim()}
     root.className = `${P}-modal`;
     root.innerHTML = `
     <style>${modalCss()}</style>
-    <div class="${P}-popover ${P}-menu" role="menu" aria-label="Colour actions" hidden>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-duplicate">Duplicate</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-remove">Remove</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-rename" hidden>Rename</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-update-preset" hidden>Update to current colours</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-delete-preset" hidden>Delete</button>
+    <div class="${P}-popover ${P}-menu gradient-bars-popover" role="menu" aria-label="Colour actions" hidden>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-duplicate">Duplicate</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-remove">Remove</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-rename" hidden>Rename</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-update-preset" hidden>Update to current colours</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-delete-preset" hidden>Delete</button>
     </div>
     <span class="${P}-announce" aria-live="polite"></span>
     <div class="${P}-gradient-row">
       <span class="${P}-label" id="${P}-gradient-label">Gradient</span>
-      <button type="button" class="${P}-switch" role="switch" aria-labelledby="${P}-gradient-label"></button>
+      <button type="button" class="${P}-switch gradient-bars-switch" role="switch" aria-labelledby="${P}-gradient-label"></button>
     </div>
     ${optionRowMarkup()}
     <div class="${P}-presets">
       <div class="${P}-presets-row">
         <span class="${P}-label" id="${P}-presets-label">Presets</span>
         <div class="${P}-presets-tools">
-          <button type="button" class="${P}-button ${P}-share-button ${P}-export" title="${EXPORT_TITLE}">${withClass(EXPORT_ICON, `${P}-export-icon`)}${withClass(CHECK_ICON, `${P}-export-check`, true)}<span class="${P}-share-text"><span class="${P}-share-label ${P}-export-label">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${COPIED_LABEL}</span></span></button>
-          <button type="button" class="${P}-button ${P}-share-button ${P}-import" title="${IMPORT_TITLE}" aria-expanded="false" aria-controls="${P}-import-panel">${IMPORT_ICON}<span class="${P}-share-label">Import</span></button>
+          <button type="button" class="${P}-button gradient-bars-button ${P}-share-button ${P}-export" title="${EXPORT_TITLE}">${withClass(EXPORT_ICON, `${P}-export-icon`)}${withClass(CHECK_ICON, `${P}-export-check`, true)}<span class="${P}-share-text"><span class="${P}-share-label ${P}-export-label">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${COPIED_LABEL}</span></span></button>
+          <button type="button" class="${P}-button gradient-bars-button ${P}-share-button ${P}-import" title="${IMPORT_TITLE}" aria-expanded="false" aria-controls="${P}-import-panel">${IMPORT_ICON}<span class="${P}-share-label">Import</span></button>
         </div>
       </div>
       <div class="${P}-chips" role="group" aria-labelledby="${P}-presets-label">
         <div class="${P}-chip-row ${P}-built-in-row"></div>
         <div class="${P}-chip-row ${P}-own-row">
-          <button type="button" class="${P}-chip ${P}-save-chip">+ Save</button>
-          <input type="text" class="${P}-field ${P}-name-field" maxlength="${PRESET_NAME_MAX}" spellcheck="false" autocomplete="off" aria-label="Preset name" hidden>
+          <button type="button" class="${P}-chip ${P}-save-chip gradient-bars-chip">+ Save</button>
+          <input type="text" class="${P}-field gradient-bars-field ${P}-name-field" maxlength="${PRESET_NAME_MAX}" spellcheck="false" autocomplete="off" aria-label="Preset name" hidden>
         </div>
       </div>
       <div class="${P}-code-fallback" hidden>
-        <input type="text" class="${P}-field ${P}-code-output" readonly spellcheck="false" aria-label="Share code (copy it from here)" aria-describedby="${P}-code-hint">
+        <input type="text" class="${P}-field gradient-bars-field ${P}-code-output" readonly spellcheck="false" aria-label="Share code (copy it from here)" aria-describedby="${P}-code-hint">
         <p class="${P}-code-hint" id="${P}-code-hint">${COPY_HINT}</p>
       </div>
       <div class="${P}-import-panel" id="${P}-import-panel" hidden>
         <div class="${P}-import-row">
-          <input type="text" class="${P}-field ${P}-code-input" spellcheck="false" autocomplete="off" placeholder="${CODE_PLACEHOLDER}" aria-label="Paste a share code" aria-describedby="${P}-import-error">
-          <button type="button" class="${P}-button ${P}-import-apply">Apply</button>
+          <input type="text" class="${P}-field gradient-bars-field ${P}-code-input" spellcheck="false" autocomplete="off" placeholder="${CODE_PLACEHOLDER}" aria-label="Paste a share code" aria-describedby="${P}-import-error">
+          <button type="button" class="${P}-button gradient-bars-button ${P}-import-apply">Apply</button>
         </div>
         <p class="${P}-import-error" id="${P}-import-error" aria-live="polite"></p>
       </div>
-      <p class="${P}-undo" aria-live="polite"><span class="${P}-undo-text"></span><button type="button" class="${P}-text-button ${P}-undo-button" hidden>Undo</button></p>
+      <p class="${P}-undo" aria-live="polite"><span class="${P}-undo-text"></span><button type="button" class="${P}-text-button gradient-bars-text-button ${P}-undo-button" hidden>Undo</button></p>
     </div>
     ${previewMarkup()}
     <div class="${P}-dots">
       <div class="${P}-stops"></div>
       <div class="${P}-stepper" role="group" aria-label="Colours">
-        <button type="button" class="${P}-step ${P}-minus" aria-label="${REMOVE_LABEL}" title="${REMOVE_LABEL}">${MINUS_ICON}</button>
-        <button type="button" class="${P}-step ${P}-plus" aria-label="${ADD_LABEL}" title="${ADD_LABEL}">${PLUS_ICON}</button>
+        <button type="button" class="${P}-step gradient-bars-button ${P}-minus" aria-label="${REMOVE_LABEL}" title="${REMOVE_LABEL}">${MINUS_ICON}</button>
+        <button type="button" class="${P}-step gradient-bars-button ${P}-plus" aria-label="${ADD_LABEL}" title="${ADD_LABEL}">${PLUS_ICON}</button>
       </div>
     </div>
     <div class="${P}-colour-picker" role="group" aria-label="Selected colour">
       <div class="${P}-sv" role="slider" tabindex="0" aria-label="Saturation and brightness"><div class="${P}-sv-handle"></div></div>
       <div class="${P}-controls">
         <div class="${P}-tools">
-          ${window.EyeDropper ? `<button type="button" class="${P}-eyedropper" aria-label="Pick a colour from the screen" title="Pick a colour from the screen">${EYEDROPPER_ICON}</button>` : ""}
+          ${window.EyeDropper ? `<button type="button" class="${P}-eyedropper gradient-bars-icon-button" aria-label="Pick a colour from the screen" title="Pick a colour from the screen">${EYEDROPPER_ICON}</button>` : ""}
           <div class="${P}-swatch"></div>
           <div class="${P}-hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><div class="${P}-hue-handle"></div></div>
         </div>
         <div class="${P}-rgb">
           ${["Red", "Green", "Blue"].map(
-      (name) => `<label class="${P}-channel"><input type="text" class="${P}-field ${P}-channel-input" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${name}"><span>${name[0]}</span></label>`
+      (name) => `<label class="${P}-channel"><input type="text" class="${P}-field gradient-bars-field ${P}-channel-input" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${name}"><span>${name[0]}</span></label>`
     ).join("")}
         </div>
         <div class="${P}-hex-row">
           <label for="${P}-hex-input">HEX:</label>
           <span class="${P}-hex-wrap">
-            <input type="text" class="${P}-field ${P}-hex" id="${P}-hex-input" spellcheck="false" autocomplete="off" maxlength="7" aria-label="Hex code">
-            <button type="button" class="${P}-hex-copy" aria-label="${HEX_COPY_LABEL}" title="${HEX_COPY_LABEL}">${withClass(COPY_ICON, `${P}-hex-copy-icon`)}${withClass(CHECK_ICON, `${P}-hex-copy-check`, true)}</button>
+            <input type="text" class="${P}-field gradient-bars-field ${P}-hex" id="${P}-hex-input" spellcheck="false" autocomplete="off" maxlength="7" aria-label="Hex code">
+            <button type="button" class="${P}-hex-copy gradient-bars-icon-button" aria-label="${HEX_COPY_LABEL}" title="${HEX_COPY_LABEL}">${withClass(COPY_ICON, `${P}-hex-copy-icon`)}${withClass(CHECK_ICON, `${P}-hex-copy-check`, true)}</button>
           </span>
         </div>
-        <button type="button" class="${P}-button ${P}-use-theme">${THEME_LABELS.off}</button>
+        <button type="button" class="${P}-button gradient-bars-button ${P}-use-theme">${THEME_LABELS.off}</button>
       </div>
     </div>
     <div class="${P}-actions">
-      <button type="button" class="${P}-button ${P}-reset"><span class="${P}-reset-label" aria-live="polite">Reset</span><span class="${P}-reset-sizer" aria-hidden="true">${RESET_CONFIRM_LABEL}</span></button>
+      <button type="button" class="${P}-button gradient-bars-button ${P}-reset"><span class="${P}-reset-label" aria-live="polite">Reset</span><span class="${P}-reset-sizer" aria-hidden="true">${RESET_CONFIRM_LABEL}</span></button>
     </div>
     <p class="${P}-help">${HELP_LINES.join("<br>")}</p>`;
     const m = {
@@ -1685,19 +1701,13 @@ ${OPTION_ROW_CSS.trim()}
   }
   var HOVER_ROW_CSS = `
 .${P}-hover { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.${P}-hover-options { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-hover-option { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
-.${P}-hover-option[aria-checked="true"] { background-color: var(--spice-button); }
-.${P}-hover-option.${P}-on-light { color: var(--spice-main); }
-.${P}-hover-option:hover:not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-hover-option:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 `;
   function hoverRowMarkup() {
     return `
     <div class="${P}-hover">
       <span class="${P}-label" id="${P}-hover-label">Hover</span>
-      <div class="${P}-hover-options" role="radiogroup" aria-labelledby="${P}-hover-label">
-        ${HOVER_MODES.map((mode) => `<button type="button" class="${P}-hover-option" role="radio" data-hover="${mode}">${HOVER_LABELS[mode]}</button>`).join("")}
+      <div class="${P}-hover-options gradient-bars-segments" role="radiogroup" aria-labelledby="${P}-hover-label">
+        ${HOVER_MODES.map((mode) => `<button type="button" class="${P}-hover-option gradient-bars-segment" role="radio" data-hover="${mode}">${HOVER_LABELS[mode]}</button>`).join("")}
       </div>
     </div>`;
   }
@@ -1841,14 +1851,8 @@ ${OPTION_ROW_CSS.trim()}
   var OPTION_ROW_CSS = HOVER_ROW_CSS + `
 .gpb-spread { display: flex; flex-direction: column; gap: 8px; }
 .gpb-spread-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.gpb-modes { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.gpb-mode { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer; transition: background-color .15s; }
-.gpb-mode[aria-checked="true"] { background-color: var(--spice-button); }
-.gpb-mode.gpb-on-light { color: var(--spice-main); }
-.gpb-mode:hover:not(:disabled):not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.gpb-mode:disabled { opacity: .5; cursor: not-allowed; }
-.gpb-mode:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.gpb-spread-hint { margin: 0; font-size: .75rem; line-height: 1.4; color: var(--spice-subtext); }
+.gpb-spread-hint { margin: 0; }
+p:where(.gpb-modal .gpb-spread-hint) { font-size: .75rem; line-height: 1.4; color: var(--spice-subtext); }
 .gpb-preview { height: 8px; border-radius: 4px; }
 `;
   function optionRowMarkup() {
@@ -1856,8 +1860,8 @@ ${OPTION_ROW_CSS.trim()}
     <div class="gpb-spread">
       <div class="gpb-spread-row">
         <span class="gpb-label" id="gpb-spread-label">Spread</span>
-        <div class="gpb-modes" role="radiogroup" aria-labelledby="gpb-spread-label" aria-describedby="gpb-spread-hint">
-          ${MODES.map((mode) => `<button type="button" class="gpb-mode" role="radio" data-mode="${mode}">${MODE_LABELS[mode]}</button>`).join("")}
+        <div class="gpb-modes gradient-bars-segments" role="radiogroup" aria-labelledby="gpb-spread-label" aria-describedby="gpb-spread-hint">
+          ${MODES.map((mode) => `<button type="button" class="gpb-mode gradient-bars-segment" role="radio" data-mode="${mode}">${MODE_LABELS[mode]}</button>`).join("")}
         </div>
       </div>
       <p class="gpb-spread-hint" id="gpb-spread-hint"></p>
@@ -2342,6 +2346,115 @@ ${OPTION_ROW_CSS.trim()}
       "Share codes don't carry the hover effect (format unchanged); importing one keeps the current hover effect",
       code === encodeCode({ ...current, hover: "none" }) && !/hover|"h"/.test(body) && decoded?.hover === current.hover && intoNone?.hover === "none",
       `${code}; imported with ${current.hover} → ${decoded?.hover}, with none → ${intoNone?.hover}`
+    );
+  }
+  function themeRules(el) {
+    const own = el?.closest(`.${P}-modal`)?.querySelector("style")?.sheet;
+    const found = [];
+    const walk = (rules) => {
+      for (const rule of rules) {
+        if (rule.selectorText?.includes("gradient-bars-")) {
+          try {
+            if (el.matches(rule.selectorText)) found.push(rule.selectorText);
+          } catch {
+          }
+        }
+        if (rule.cssRules) walk(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      if (sheet === own) continue;
+      try {
+        walk(sheet.cssRules);
+      } catch {
+      }
+    }
+    return found;
+  }
+  var themed = (el) => !!el && themeRules(el).length > 0;
+  function selectorParts(selector) {
+    const parts = [];
+    let depth = 0;
+    let part = "";
+    for (const ch of selector) {
+      if (ch === "(") depth++;
+      if (ch === ")") depth--;
+      if (ch === "," && !depth) {
+        parts.push(part.trim());
+        part = "";
+      } else part += ch;
+    }
+    parts.push(part.trim());
+    return parts;
+  }
+  function fallbackSpecificity(selector) {
+    const start = selector.match(/^[a-z]*:where\(/)?.[0];
+    if (!start) return false;
+    let depth = 0;
+    for (let i = start.length - 1; i < selector.length; i++) {
+      if (selector[i] === "(") depth++;
+      if (selector[i] === ")" && !--depth) return /^(::[a-z-]+)?$/.test(selector.slice(i + 1));
+    }
+    return false;
+  }
+  var LOOK_PROPERTY = /^(background|border|color$|box-shadow|font-weight|outline)/;
+  var OWN_LOOK = new RegExp(`\\.${P}-(stop|marker|sv|sv-handle|hue|hue-handle|swatch|chip-swatch|preview|announce)(?![\\w-])`);
+  async function checkThemeClasses(check, m) {
+    const ISSUE = "gradient-bars#33";
+    const expected = {
+      "gradient-bars-switch": [m.switchButton],
+      "gradient-bars-segments": [...m.root.querySelectorAll('[role="radiogroup"]')],
+      "gradient-bars-segment": [...m.root.querySelectorAll('[role="radio"]')],
+      "gradient-bars-button": [m.exportButton, m.importButton, m.importApply, m.useThemeButton, m.resetButton, m.minusButton, m.plusButton],
+      "gradient-bars-chip": [...m.chips.querySelectorAll("button")],
+      "gradient-bars-text-button": [m.undoButton],
+      "gradient-bars-icon-button": [m.hexCopy, m.eyedropper].filter(Boolean),
+      "gradient-bars-field": [...m.root.querySelectorAll("input")],
+      "gradient-bars-popover": [m.menu],
+      "gradient-bars-menu-item": [...m.menu.querySelectorAll('[role="menuitem"]')]
+    };
+    const missing = Object.entries(expected).flatMap(([name, els]) => els.length ? els.filter((el) => !el.classList.contains(name)).map((el) => `${name}: .${el.className}`) : [`${name}: no element`]);
+    const controls = [...m.root.querySelectorAll("button, input")].filter((el) => !el.classList.contains(`${P}-stop`));
+    const bare = controls.filter((el) => ![...el.classList].some((c) => THEME_CLASSES.includes(c)));
+    check(
+      ISSUE,
+      `Every control (dots aside) carries one of the ${THEME_CLASSES.length} theme classes, the same in every extension`,
+      !missing.length && !bare.length && Object.keys(expected).join() === THEME_CLASSES.join(),
+      [...missing, ...bare.map((el) => `no theme class: ${el.tagName.toLowerCase()}.${el.className}`)].join("; ") || Object.entries(expected).map(([name, els]) => `${name.replace("gradient-bars-", "")} ${els.length}`).join(", ")
+    );
+    const rules = [...m.root.querySelector("style")?.sheet?.cssRules ?? []].filter((r) => r.selectorText);
+    const loud = rules.filter((r) => r.selectorText.includes("gradient-bars-") && !selectorParts(r.selectorText).every(fallbackSpecificity));
+    const lookOutside = rules.filter((r) => !selectorParts(r.selectorText).every(fallbackSpecificity) && !OWN_LOOK.test(r.selectorText) && [...r.style].some((prop) => LOOK_PROPERTY.test(prop)));
+    check(
+      ISSUE,
+      "The fallback look is at most an element type plus :where() (0,0,1), so any theme class rule wins; layout rules set no colours, borders or weights",
+      !loud.length && !lookOutside.length,
+      [...loud.map((r) => `not :where: ${r.selectorText}`), ...lookOutside.map((r) => `look outside :where: ${r.selectorText} { ${[...r.style].filter((p) => LOOK_PROPERTY.test(p)).join(", ")} }`)].join("; ") || `${rules.filter((r) => selectorParts(r.selectorText).every(fallbackSpecificity)).length} fallback rules`
+    );
+    const samples = [m.switchButton, m.exportButton, m.chips.querySelector("button"), m.hex, m.root.querySelector('[role="radio"]'), m.duplicateItem].filter((el) => el && !themed(el));
+    const probe = document.createElement("style");
+    probe.textContent = `${THEME_CLASSES.map((c) => `.${c}`).join(", ")} { background-color: rgb(1, 2, 3); }`;
+    document.head.append(probe);
+    const lost = await withoutTransitions(samples, async () => samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)").map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`));
+    probe.remove();
+    check(
+      ISSUE,
+      "A theme's plain class rule (.gradient-bars-button …) wins over the fallback on the live controls",
+      !lost.length,
+      lost.join("; ") || (samples.length ? `${samples.length} controls took the probe colour` : "every sample is styled by the theme")
+    );
+    const plain = [["Export", m.exportButton], ["a chip", m.chips.querySelector("button")], ["the hex field", m.hex], ["a segment", m.root.querySelector('[role="radio"]')]];
+    const fallbackProblems = plain.flatMap(([name, el]) => {
+      if (themed(el)) return [];
+      const cs = getComputedStyle(el);
+      return cs.borderTopWidth === "0px" && cs.borderTopLeftRadius === "4px" ? [] : [`${name}: border ${cs.borderTopWidth}, radius ${cs.borderTopLeftRadius}`];
+    });
+    const byTheme = plain.filter(([, el]) => themed(el)).map(([name]) => name);
+    check(
+      ISSUE,
+      "Fallback look where no theme styles a control: no outlines, 4 px corners (buttons, chips, fields, segments)",
+      !fallbackProblems.length,
+      fallbackProblems.join("; ") || (byTheme.length ? `styled by the theme: ${byTheme.join(", ")}` : "all four in the fallback look")
     );
   }
   async function checkHoverRow(check, m, { realClick, press, saveDelay }) {
@@ -3317,30 +3430,19 @@ ${OPTION_ROW_CSS.trim()}
       return `${name} ${r.width.toFixed(1)}×${r.height.toFixed(1)}`;
     });
     const missedHalves = Object.entries(halves).filter(([, el]) => !reachable(el, false)).map(([name]) => name);
-    const inner = Object.values(halves).map((el) => el.clientWidth);
+    const halfWidths = Object.values(halves).map((el) => el.getBoundingClientRect().width);
+    const halfGap = m.plusButton.getBoundingClientRect().left - m.minusButton.getBoundingClientRect().right;
     check(
       49,
-      "Both stepper halves are 34 px wide between their borders (pill 71 × 32 px) and hit-test to themselves",
-      !missedHalves.length && inner.every((w) => Math.abs(w - 34) <= 1) && Math.abs(stepperRect.width - 71) <= 1,
-      `${halfSizes.join(", ")}, inside the borders ${inner.join(" and ")} px, pill ${stepperRect.width.toFixed(1)} px${missedHalves.length ? `; not hit: ${missedHalves.join(", ")}` : ""}`
+      "Both stepper halves are 36 px wide, 2 px apart (74 × 32 px), and hit-test to themselves",
+      !missedHalves.length && halfWidths.every((w) => Math.abs(w - 36) <= 1) && Math.abs(halfGap - 2) <= 1 && Math.abs(stepperRect.width - 74) <= 1,
+      `${halfSizes.join(", ")}, gap ${halfGap.toFixed(1)} px, stepper ${stepperRect.width.toFixed(1)} px${missedHalves.length ? `; not hit: ${missedHalves.join(", ")}` : ""}`
     );
-    const modalRules = [...m.root.querySelector("style")?.sheet?.cssRules ?? []].filter((r) => r.selectorText);
-    const hoverRule = modalRules.find((r) => /\.gpb-step:hover:not\(:disabled\)/.test(r.selectorText) && r.style.getPropertyValue("border-color").trim() === "var(--spice-text)" && r.style.getPropertyValue("color").trim() === "var(--spice-text)");
-    const raiseRule = modalRules.find((r) => /\.gpb-plus:hover:not\(:disabled\)/.test(r.selectorText) && r.style.getPropertyValue("z-index").trim() === "1" && r.style.getPropertyValue("position").trim() === "relative");
     check(
       50,
-      "Hover on an enabled half: its whole outline and its glyph → --spice-text; + is raised over −'s edge",
-      !!hoverRule && !!raiseRule,
-      `${hoverRule ? `"${hoverRule.cssText}"` : "no .gpb-step:hover:not(:disabled) rule with border-color and color var(--spice-text)"}; ${raiseRule ? `"${raiseRule.cssText}"` : "no .gpb-plus:hover:not(:disabled) rule with position: relative; z-index: 1"}`
-    );
-    const minusStyle = getComputedStyle(m.minusButton);
-    const plusLeft = parseRgb(getComputedStyle(m.plusButton).borderLeftColor);
-    const middle = parseRgb(minusStyle.borderRightColor);
-    check(
-      50,
-      "At rest the middle is one line: +'s left border is transparent, −'s right border has the normal colour",
-      !!plusLeft && plusLeft[3] === 0 && !!middle && middle[3] > 0 && minusStyle.borderRightColor === minusStyle.borderTopColor && !m.stepper.querySelector(".gpb-step-divider"),
-      `+ left ${getComputedStyle(m.plusButton).borderLeftColor}, − right ${minusStyle.borderRightColor}, − top ${minusStyle.borderTopColor}`
+      "Stepper halves are plain theme buttons (gradient-bars-button), no outline of their own and no divider",
+      Object.values(halves).every((el) => el.classList.contains("gradient-bars-button") && (themed(el) || getComputedStyle(el).borderTopWidth === "0px")) && !m.stepper.querySelector(".gpb-step-divider"),
+      Object.entries(halves).map(([name, el]) => `${name} ${themed(el) ? "styled by the theme" : `border ${getComputedStyle(el).borderTopWidth}`}`).join(", ")
     );
     check(37, "Action row → help text gap is ≥ 16 px", helpGap >= 16, `${helpGap.toFixed(1)} px`);
     const dialog = m.root.closest(".GenericModal");
@@ -3888,7 +3990,8 @@ ${REORDER_HINT}`)),
       `button ${copyRect.width.toFixed(1)}×${copyRect.height.toFixed(1)}, ${(wrapRect.right - copyRect.right).toFixed(1)} px from the right; padding-right ${hexStyle.paddingRight}; wrap ${wrapRect.width.toFixed(1)} px, field ${m.hex.getBoundingClientRect().width.toFixed(1)} px`
     );
     const hexCopyRules = [...m.root.querySelector("style")?.sheet?.cssRules ?? []].filter((r) => r.selectorText);
-    const hexCopyHover = hexCopyRules.find((r) => /\.gpb-hex-copy:hover/.test(r.selectorText) && r.style.getPropertyValue("color").trim() === "var(--spice-text)");
+    const hexCopyHover = hexCopyRules.find((r) => /\.gradient-bars-icon-button:hover/.test(r.selectorText) && r.style.getPropertyValue("color").trim() === "var(--spice-text)");
+    const hexCopyFocus = hexCopyRules.find((r) => /gradient-bars-icon-button\):focus-visible/.test(r.selectorText) && /outline: 2px solid/.test(r.cssText));
     const subtextProbe = document.createElement("span");
     subtextProbe.style.color = "var(--spice-subtext)";
     m.hexWrap.append(subtextProbe);
@@ -3896,9 +3999,9 @@ ${REORDER_HINT}`)),
     subtextProbe.remove();
     check(
       56,
-      "The copy button is --spice-subtext at rest and --spice-text on hover (CSSOM), with a focus ring",
-      !!hexCopyHover && getComputedStyle(m.hexCopy).color === subtextColour && hexCopyRules.some((r) => /\.gpb-hex-copy:focus-visible/.test(r.selectorText) && /outline: 2px solid/.test(r.cssText)),
-      `rest ${getComputedStyle(m.hexCopy).color} (subtext ${subtextColour}); ${hexCopyHover ? `"${hexCopyHover.cssText}"` : "no hover rule"}`
+      "The copy button is --spice-subtext at rest and --spice-text on hover (CSSOM fallback, unless the theme styles it), with a focus ring",
+      !!hexCopyHover && !!hexCopyFocus && (themed(m.hexCopy) || getComputedStyle(m.hexCopy).color === subtextColour),
+      `rest ${themed(m.hexCopy) ? "styled by the theme" : `${getComputedStyle(m.hexCopy).color} (subtext ${subtextColour})`}; ${hexCopyHover ? `"${hexCopyHover.cssText}"` : "no hover rule"}; ${hexCopyFocus ? "focus ring" : "no focus rule"}`
     );
     {
       const realSources2 = { ...clipboardSources };
@@ -4069,8 +4172,8 @@ ${REORDER_HINT}`)),
         check(
           43,
           `Checked Spread button is filled with a runtime --spice-button (${probe}, opaque); its label uses the higher-contrast option, ≥ 4.5:1`,
-          same(bg, want) && bg[3] === 1 && same(label, bestRgb) && label[3] === 1 && ratio >= 4.5,
-          `background ${fmt(bg)}, label ${fmt(label)} (${ratio.toFixed(2)}:1), expected ${best} ${fmt(bestRgb)}; ` + Object.entries(options).map(([k, v]) => `${k} ${v ? contrast(v, want).toFixed(2) : "?"}:1`).join(", ")
+          themed(button) || same(bg, want) && bg[3] === 1 && same(label, bestRgb) && label[3] === 1 && ratio >= 4.5,
+          `${themed(button) ? "styled by the theme (#33); " : ""}background ${fmt(bg)}, label ${fmt(label)} (${ratio.toFixed(2)}:1), expected ${best} ${fmt(bestRgb)}; ` + Object.entries(options).map(([k, v]) => `${k} ${v ? contrast(v, want).toFixed(2) : "?"}:1`).join(", ")
         );
       }
     });
@@ -4334,32 +4437,31 @@ ${threeColours}	 `), "");
     const shareButtons = [[m.exportButton, "Export", EXPORT_TITLE], [m.importButton, "Import", IMPORT_TITLE]];
     const shareProblems = shareButtons.flatMap(([el, label, title]) => {
       const cs = getComputedStyle(el);
-      const border = parseRgb(cs.borderTopColor);
       const svg = el.querySelector("svg");
       const problems2 = [];
-      if (!(parseFloat(cs.borderTopWidth) >= 1) || cs.borderTopStyle !== "solid" || !border || border[3] === 0) problems2.push(`${label}: border ${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`);
       if (!svg || el.firstElementChild !== svg || Math.abs(svg.getBoundingClientRect().width - 14) > 0.5) problems2.push(`${label}: icon ${svg ? svg.getBoundingClientRect().width.toFixed(1) + " px" : "missing"}`);
       const shown = el.querySelector(".gpb-share-label")?.textContent;
       if (shown !== label || el.title !== title) problems2.push(`${label}: label "${shown}", title "${el.title}"`);
-      if (parseInt(cs.fontWeight, 10) < 700 || cs.borderTopLeftRadius === "0px") problems2.push(`${label}: weight ${cs.fontWeight}, radius ${cs.borderTopLeftRadius}`);
+      if (!themed(el) && parseInt(cs.fontWeight, 10) < 700) problems2.push(`${label}: weight ${cs.fontWeight}`);
       return problems2;
     });
     const copyCodeLeft = [...m.root.querySelectorAll("*")].filter((el) => el.childElementCount === 0 && /copy code/i.test(el.textContent));
     check(
       52,
-      "Export and Import are outlined pills with a 14 px icon first, bold labels 'Export' / 'Import' and their titles; no 'Copy code' left",
+      "Export and Import are buttons with a 14 px icon first, bold labels 'Export' / 'Import' and their titles; no 'Copy code' left",
       !shareProblems.length && !copyCodeLeft.length,
       [...shareProblems, ...copyCodeLeft.map((el) => `"Copy code" in .${el.className}`)].join("; ") || "both fine"
     );
     const shareRules = [...m.root.querySelector("style")?.sheet?.cssRules ?? []].filter((r) => r.selectorText);
-    const shareHover = shareRules.find((r) => r.selectorText.split(",").some((sel) => sel.trim() === ".gpb-button:hover:not(:disabled)") && r.style.getPropertyValue("border-color").trim() === "var(--spice-text)");
+    const shareHover = shareRules.find((r) => /\.gradient-bars-button:hover:not\(:disabled\)/.test(r.selectorText) && r.style.getPropertyValue("background-color").trim() === "rgba(var(--spice-rgb-text), .2)");
     const shareOverride = shareRules.find((r) => /\.gpb-share-button/.test(r.selectorText) && /:hover/.test(r.selectorText));
     check(
       52,
-      "Hover on Export / Import: the border → --spice-text, as for Reset (read through CSSOM)",
-      !!shareHover && !shareOverride && m.exportButton.matches(".gpb-button") && m.importButton.matches(".gpb-button"),
-      shareHover ? `"${shareHover.cssText}"` : "no .gpb-button:hover:not(:disabled) rule with border-color var(--spice-text)"
+      "Hover on Export / Import: the fallback background brightens, as for Reset (read through CSSOM)",
+      !!shareHover && !shareOverride && m.exportButton.matches(".gradient-bars-button") && m.importButton.matches(".gradient-bars-button"),
+      shareHover ? `"${shareHover.cssText}"` : "no .gradient-bars-button:hover:not(:disabled) fallback rule with background-color rgba(var(--spice-rgb-text), .2)"
     );
+    await checkThemeClasses(check, m);
     const chipSwatch = chipOf("b:aurora")?.querySelector(".gpb-chip-swatch");
     const swatchRect = chipSwatch?.getBoundingClientRect();
     const swatchProbe = document.createElement("span");
@@ -4460,13 +4562,17 @@ ${threeColours}	 `), "");
       m.preview.style.backgroundImage
     );
     stillOpen("applying a preset");
-    const buttonColour = computedRgb(m.root, "var(--spice-button)");
-    const fairyBorder = parseRgb(getComputedStyle(fairy).borderTopColor);
+    const pressedProbe = document.createElement("span");
+    pressedProbe.style.backgroundColor = "color-mix(in srgb, var(--spice-button) 30%, transparent)";
+    m.root.append(pressedProbe);
+    const pressedTint = getComputedStyle(pressedProbe).backgroundColor;
+    pressedProbe.remove();
+    const fairyBg = await withoutTransitions([fairy], async () => getComputedStyle(fairy).backgroundColor);
     check(
       21,
-      "The active chip is marked: aria-pressed on Fairy only, with a --spice-button border",
-      pressed() === "b:fairy" && !!fairyBorder && !!buttonColour && fairyBorder.slice(0, 3).every((v, i) => Math.abs(v - buttonColour[i]) <= 1),
-      `pressed ${pressed()}, border ${getComputedStyle(fairy).borderTopColor}`
+      "The active chip is marked: aria-pressed on Fairy only, with the accent at 30 % (the fallback, unless the theme styles it)",
+      pressed() === "b:fairy" && (themed(fairy) || fairyBg === pressedTint),
+      `pressed ${pressed()}, background ${themed(fairy) ? "styled by the theme" : `${fairyBg} (expected ${pressedTint})`}`
     );
     check(21, `Undo line after applying: 'Applied "Fairy" · Undo' in a polite live region`, undoShows('Applied "Fairy"'), undoState());
     const fairyApplied = JSON.stringify(settings);
@@ -5680,7 +5786,7 @@ ${threeColours}	 `), "");
     const disarm = () => {
       clearTimeout(timer);
       timer = 0;
-      button.classList.remove(`${P}-armed`);
+      button.classList.remove(`${P}-armed`, "gradient-bars-armed", "gradient-bars-danger");
       m.resetLabel.textContent = "Reset";
     };
     button.addEventListener("click", () => {
@@ -5689,7 +5795,7 @@ ${threeColours}	 `), "");
         resetSettings();
         return;
       }
-      button.classList.add(`${P}-armed`);
+      button.classList.add(`${P}-armed`, "gradient-bars-armed", "gradient-bars-danger");
       m.resetLabel.textContent = RESET_CONFIRM_LABEL;
       timer = setTimeout(disarm, RESET_CONFIRM_MS);
     });
@@ -5870,7 +5976,7 @@ ${threeColours}	 `), "");
   }
   function armChip(m, chip, preset) {
     disarmChip(m);
-    chip.classList.add(`${P}-armed`);
+    chip.classList.add(`${P}-armed`, "gradient-bars-armed");
     chip.querySelector(`.${P}-chip-label`).textContent = APPLY_LABEL;
     chip.setAttribute("aria-label", `Apply "${preset.name}"?`);
     m.armed = { chip, name: preset.name, settings: presetSettings(preset) };
@@ -5882,7 +5988,7 @@ ${threeColours}	 `), "");
     const { chip } = m.armed;
     m.armed = null;
     const name = presetById(chip.dataset.preset)?.name ?? "";
-    chip.classList.remove(`${P}-armed`);
+    chip.classList.remove(`${P}-armed`, "gradient-bars-armed");
     chip.querySelector(`.${P}-chip-label`).textContent = name;
     chip.setAttribute("aria-label", name);
     if (modal !== m) return;
@@ -5969,7 +6075,7 @@ ${threeColours}	 `), "");
   function presetChip(preset) {
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = `${P}-chip ${P}-preset-chip`;
+    chip.className = `${P}-chip ${P}-preset-chip gradient-bars-chip`;
     chip.dataset.preset = preset.id;
     chip.setAttribute("aria-pressed", "false");
     chip.setAttribute("aria-label", preset.name);
@@ -6511,15 +6617,10 @@ ${REORDER_HINT}` : "");
   // src/shared/modal.js
   function modalCss() {
     return `
-.${P}-modal { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; color: var(--spice-text); }
+.${P}-modal { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; }
 .${P}-modal [hidden] { display: none; }
 .${P}-gradient-row { display: flex; align-items: center; justify-content: space-between; }
-.${P}-label { font-weight: 700; }
-.${P}-switch { position: relative; flex: none; width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background-color: rgba(var(--spice-rgb-text), .3); cursor: pointer; transition: background-color .15s; }
-.${P}-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--spice-text); transition: transform .15s; }
-.${P}-switch[aria-checked="true"] { background-color: var(--spice-button); }
-.${P}-switch[aria-checked="true"]::after { transform: translateX(18px); }
-.${P}-switch:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+.${P}-switch { position: relative; flex: none; }
 ${OPTION_ROW_CSS.trim()}
 .${P}-dots { display: flex; align-items: flex-end; gap: 10px; }
 .${P}-stops { position: relative; display: flex; flex-wrap: wrap; gap: 14px; padding: 4px; }
@@ -6528,97 +6629,118 @@ ${OPTION_ROW_CSS.trim()}
 .${P}-stop.${P}-unused { opacity: .5; }
 .${P}-stop.${P}-dragging { opacity: .3; }
 .${P}-announce { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.${P}-stepper { flex: none; display: flex; height: 32px; margin: 4px 0; }
-.${P}-step { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 100%; margin: 0; padding: 0; border: 1px solid rgba(var(--spice-rgb-text), .3); background: none; color: var(--spice-subtext); cursor: pointer; }
-.${P}-minus { border-radius: 16px 0 0 16px; }
-.${P}-plus { margin-left: -1px; border-left-color: transparent; border-radius: 0 16px 16px 0; }
-.${P}-step:hover:not(:disabled) { border-color: var(--spice-text); color: var(--spice-text); }
-.${P}-plus:hover:not(:disabled) { position: relative; z-index: 1; }
-.${P}-step:disabled { cursor: not-allowed; }
-.${P}-step:disabled > svg { opacity: .5; }
-.${P}-step:focus-visible { outline: 2px solid var(--spice-text); outline-offset: -3px; }
+.${P}-stepper { flex: none; display: flex; gap: 2px; height: 32px; margin: 4px 0; }
+.${P}-step { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 100%; margin: 0; padding: 0; }
 .${P}-marker { position: absolute; width: 2px; height: 32px; border-radius: 1px; background-color: var(--spice-button); pointer-events: none; }
-.${P}-button { align-self: flex-start; padding: 8px 16px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-weight: 700; cursor: pointer; }
-.${P}-button:hover:not(:disabled) { border-color: var(--spice-text); }
-.${P}-button:disabled { opacity: .5; cursor: not-allowed; }
-.${P}-button:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.${P}-share-button { display: inline-flex; align-items: center; align-self: center; gap: 6px; padding: 4px 12px 4px 10px; font-size: .8125rem; }
+.${P}-button { align-self: flex-start; }
+.${P}-share-button { display: inline-flex; align-items: center; align-self: center; gap: 6px; }
 .${P}-share-button > svg { flex: none; }
 .${P}-share-text { display: inline-grid; justify-items: center; }
 .${P}-share-text > span { grid-area: 1 / 1; }
-.${P}-share-button[aria-expanded="true"] { border-color: var(--spice-text); }
 .${P}-actions { display: flex; justify-content: center; align-items: center; }
 .${P}-actions > .${P}-button { align-self: center; }
 .${P}-reset { display: inline-grid; justify-items: center; }
 .${P}-reset > span { grid-area: 1 / 1; }
 .${P}-reset-sizer { visibility: hidden; }
-.${P}-reset.${P}-armed, .${P}-reset.${P}-armed:hover:not(:disabled) { border-color: var(--spice-notification-error, #e91429); color: var(--spice-notification-error, #e91429); }
-.${P}-help { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--spice-subtext); }
-.${P}-popover { position: fixed; z-index: 10; box-sizing: border-box; border-radius: 8px; background-color: var(--spice-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); color: var(--spice-text); }
+.${P}-popover { position: fixed; z-index: 10; box-sizing: border-box; }
 .${P}-popover[hidden] { display: none; }
-.${P}-menu { display: flex; flex-direction: column; min-width: 140px; padding: 4px; }
-.${P}-menu-item { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
-.${P}-menu-item:hover:not(:disabled), .${P}-menu-item:focus-visible { outline: none; background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-menu-item:disabled { opacity: .5; cursor: default; }
+.${P}-menu { display: flex; flex-direction: column; min-width: 140px; }
 .${P}-colour-picker { display: flex; flex-wrap: wrap; gap: 16px; }
 .${P}-sv { position: relative; flex: 1 1 202px; min-height: 150px; border-radius: 4px; background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); cursor: crosshair; touch-action: none; }
 .${P}-sv-handle, .${P}-hue-handle { position: absolute; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
 .${P}-sv-handle { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 .${P}-controls { flex: 1 1 202px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .${P}-tools { display: flex; align-items: center; gap: 10px; }
-.${P}-eyedropper { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--spice-text); cursor: pointer; }
-.${P}-eyedropper:hover { background-color: rgba(var(--spice-rgb-text), .1); }
+.${P}-eyedropper { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; }
 .${P}-swatch { flex: none; box-sizing: border-box; width: 24px; height: 24px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 50%; }
 .${P}-hue { position: relative; flex: 1; height: 12px; border-radius: 6px; background-image: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: pointer; touch-action: none; }
 .${P}-hue-handle { top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
-.${P}-sv:focus-visible, .${P}-hue:focus-visible, .${P}-eyedropper:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+.${P}-sv:focus-visible, .${P}-hue:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 .${P}-rgb { display: flex; gap: 8px; }
-.${P}-channel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-hex-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-field { width: 100%; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 6px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .08); color: var(--spice-text); font: inherit; font-size: .875rem; text-align: center; }
-.${P}-field:focus { outline: none; border-color: var(--spice-text); }
-.${P}-field[aria-invalid="true"] { border-color: var(--spice-notification-error, #e91429); }
+.${P}-channel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.${P}-hex-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.${P}-field { width: 100%; min-width: 0; box-sizing: border-box; }
 .${P}-hex-wrap { position: relative; flex: none; display: flex; }
-.${P}-hex { flex: none; width: calc(10ch + 24px); padding-right: 28px; font-family: ui-monospace, Consolas, monospace; text-align: left; }
-.${P}-hex-copy { position: absolute; top: 50%; right: 2px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: -12px 0 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); cursor: pointer; }
-.${P}-hex-copy:hover { color: var(--spice-text); }
-.${P}-hex-copy:focus-visible { outline: 2px solid var(--spice-text); outline-offset: -1px; }
-.${P}-colour-picker .${P}-button { align-self: stretch; padding: 6px 12px; font-size: .875rem; }
+.${P}-hex { flex: none; width: calc(10ch + 24px); padding-right: 28px; }
+.${P}-hex-copy { position: absolute; top: 50%; right: 2px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; margin: -12px 0 0; padding: 0; }
+.${P}-colour-picker .${P}-button { align-self: stretch; }
 .${P}-presets > * { margin: 0; }
 .${P}-presets > * + * { margin-top: 8px; }
 .${P}-presets > .${P}-undo:not(.${P}-has-status) { margin-top: 0; }
 .${P}-presets-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.${P}-text-button { display: inline-grid; padding: 2px 8px; border: 0; border-radius: 500px; background: none; color: var(--spice-subtext); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+.${P}-text-button { display: inline-grid; }
 .${P}-text-button > span { grid-area: 1 / 1; }
-.${P}-text-button:hover:not(:disabled) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
-.${P}-text-button:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 1px; }
 .${P}-sizer { visibility: hidden; }
 .${P}-chips { display: flex; flex-direction: column; gap: 8px; }
 .${P}-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.${P}-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 28px; padding: 0 12px 0 7px; border: 1px solid rgba(var(--spice-rgb-text), .3); border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .8125rem; cursor: pointer; }
-.${P}-chip:hover:not(:disabled) { border-color: var(--spice-text); }
-.${P}-chip[aria-pressed="true"], .${P}-chip[aria-pressed="true"]:hover:not(:disabled), .${P}-chip.${P}-armed, .${P}-chip.${P}-armed:hover:not(:disabled) { border-color: var(--spice-button); }
-.${P}-chip.${P}-armed { background-color: color-mix(in srgb, var(--spice-button) 20%, transparent); }
-.${P}-chip:disabled { opacity: .5; cursor: not-allowed; }
-.${P}-chip:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
-.${P}-save-chip { padding: 0 12px; color: var(--spice-subtext); }
-.${P}-save-chip:hover:not(:disabled) { color: var(--spice-text); }
+.${P}-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; }
 .${P}-chip-swatch { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .${P}-chip-text { display: inline-grid; justify-items: center; }
 .${P}-chip-text > span { grid-area: 1 / 1; white-space: nowrap; }
-.${P}-name-field { flex: none; width: 18ch; height: 28px; padding: 0 12px; border-radius: 500px; text-align: left; }
-.${P}-undo { font-size: .8125rem; color: var(--spice-subtext); }
+.${P}-name-field { flex: none; width: 18ch; }
 .${P}-presets-tools { display: flex; align-items: center; gap: 8px; }
-.${P}-code-hint { margin: 6px 0 0; font-size: .75rem; color: var(--spice-subtext); }
-.${P}-code-output, .${P}-code-input { font-family: ui-monospace, Consolas, monospace; font-size: .8125rem; text-align: left; }
 .${P}-import-row { display: flex; align-items: center; gap: 8px; }
 .${P}-import-row > .${P}-code-input { flex: 1; }
-.${P}-import-row > .${P}-button { flex: none; align-self: center; padding: 4px 14px; font-size: .875rem; }
-.${P}-import-error { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
+.${P}-import-row > .${P}-button { flex: none; align-self: center; }
 .${P}-import-error:not(:empty) { margin-top: 6px; }
-.${P}-undo-button { padding: 2px 4px; color: var(--spice-text); text-decoration: underline; }
+${FALLBACK_CSS}
 `;
   }
+  var FALLBACK_CSS = `
+div:where(.${P}-modal) { color: var(--spice-text); }
+span:where(.${P}-modal .${P}-label) { font-weight: 700; }
+button:where(.${P}-modal .gradient-bars-switch) { width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background-color: rgba(var(--spice-rgb-text), .3); cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-switch)::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--spice-text); transition: transform .15s; }
+button:where(.${P}-modal .gradient-bars-switch[aria-checked="true"]) { background-color: var(--spice-button); }
+button:where(.${P}-modal .gradient-bars-switch[aria-checked="true"])::after { transform: translateX(18px); }
+div:where(.${P}-modal .gradient-bars-segments) { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-segment) { padding: 4px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-segment[aria-checked="true"]) { background-color: var(--spice-button); }
+button:where(.${P}-modal .gradient-bars-segment[aria-checked="true"].${P}-on-light) { color: var(--spice-main); }
+button:where(.${P}-modal .gradient-bars-segment:hover:not(:disabled):not([aria-checked="true"])) { background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-button, .${P}-modal .gradient-bars-chip) { border: 0; border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); font: inherit; cursor: pointer; transition: background-color .15s; }
+button:where(.${P}-modal .gradient-bars-button) { padding: 8px 16px; font-weight: 700; }
+button:where(.${P}-modal .${P}-step) { padding: 0; color: var(--spice-subtext); }
+button:where(.${P}-modal .${P}-share-button) { padding: 4px 12px 4px 10px; font-size: .8125rem; }
+button:where(.${P}-modal .${P}-colour-picker .gradient-bars-button) { padding: 6px 12px; font-size: .875rem; }
+button:where(.${P}-modal .${P}-import-row > .gradient-bars-button) { padding: 4px 14px; font-size: .875rem; }
+button:where(.${P}-modal .gradient-bars-chip) { height: 28px; padding: 0 12px 0 7px; font-size: .8125rem; }
+button:where(.${P}-modal .${P}-save-chip) { padding: 0 12px; color: var(--spice-subtext); }
+button:where(.${P}-modal .gradient-bars-button:hover:not(:disabled), .${P}-modal .gradient-bars-chip:hover:not(:disabled)) { background-color: rgba(var(--spice-rgb-text), .2); color: var(--spice-text); }
+button:where(.${P}-modal .gradient-bars-chip[aria-pressed="true"]) { background-color: color-mix(in srgb, var(--spice-button) 30%, transparent); }
+button:where(.${P}-modal .gradient-bars-chip.gradient-bars-armed) { background-color: color-mix(in srgb, var(--spice-button) 15%, transparent); }
+button:where(.${P}-modal .gradient-bars-button[aria-expanded="true"]) { background-color: rgba(var(--spice-rgb-text), .2); }
+button:where(.${P}-modal .gradient-bars-danger, .${P}-modal .gradient-bars-danger:hover:not(:disabled)) { background-color: color-mix(in srgb, var(--spice-notification-error, #e91429) 15%, transparent); color: var(--spice-notification-error, #e91429); }
+button:where(.${P}-modal .gradient-bars-button:disabled, .${P}-modal .gradient-bars-chip:disabled, .${P}-modal .gradient-bars-segment:disabled) { opacity: .5; cursor: not-allowed; }
+button:where(.${P}-modal .${P}-step:disabled) { opacity: 1; }
+:where(.${P}-modal .${P}-step:disabled > svg) { opacity: .5; }
+button:where(.${P}-modal .gradient-bars-text-button) { padding: 2px 8px; border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+button:where(.${P}-modal .gradient-bars-text-button:hover:not(:disabled)) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
+button:where(.${P}-modal .${P}-undo-button) { padding: 2px 4px; color: var(--spice-text); text-decoration: underline; }
+button:where(.${P}-modal .gradient-bars-icon-button) { border: 0; border-radius: 4px; background: none; color: var(--spice-subtext); cursor: pointer; }
+button:where(.${P}-modal .${P}-eyedropper) { border-radius: 50%; color: var(--spice-text); }
+button:where(.${P}-modal .gradient-bars-icon-button:hover) { background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); }
+button:where(.${P}-modal .${P}-hex-copy:hover) { background: none; }
+input:where(.${P}-modal .gradient-bars-field) { height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background-color: rgba(var(--spice-rgb-text), .1); color: var(--spice-text); font: inherit; font-size: .875rem; text-align: center; }
+input:where(.${P}-modal .gradient-bars-field:focus) { outline: none; box-shadow: inset 0 0 0 1px var(--spice-text); }
+input:where(.${P}-modal .gradient-bars-field[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--spice-notification-error, #e91429); }
+input:where(.${P}-modal .${P}-hex, .${P}-modal .${P}-code-output, .${P}-modal .${P}-code-input) { font-family: ui-monospace, Consolas, monospace; text-align: left; }
+input:where(.${P}-modal .${P}-code-output, .${P}-modal .${P}-code-input) { font-size: .8125rem; }
+input:where(.${P}-modal .${P}-name-field) { padding: 0 12px; text-align: left; }
+button:where(.${P}-modal :is(.gradient-bars-switch, .gradient-bars-segment, .gradient-bars-button, .gradient-bars-chip, .gradient-bars-text-button, .gradient-bars-icon-button):focus-visible) { outline: 2px solid var(--spice-text); outline-offset: 2px; }
+button:where(.${P}-modal :is(.${P}-step, .${P}-hex-copy):focus-visible) { outline-offset: -3px; }
+div:where(.${P}-modal .gradient-bars-popover) { border-radius: 8px; background-color: var(--spice-card); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); color: var(--spice-text); }
+div:where(.${P}-modal .${P}-menu) { padding: 4px; }
+button:where(.${P}-modal .gradient-bars-menu-item) { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
+button:where(.${P}-modal .gradient-bars-menu-item:hover:not(:disabled), .${P}-modal .gradient-bars-menu-item:focus-visible) { outline: none; background-color: rgba(var(--spice-rgb-text), .1); }
+button:where(.${P}-modal .gradient-bars-menu-item:disabled) { opacity: .5; cursor: default; }
+:where(.${P}-modal .${P}-channel, .${P}-modal .${P}-hex-row) { font-size: .75rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-help) { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-undo) { font-size: .8125rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-code-hint) { margin: 6px 0 0; font-size: .75rem; color: var(--spice-subtext); }
+p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
+`;
+  var THEME_CLASSES = ["switch", "segments", "segment", "button", "chip", "text-button", "icon-button", "field", "popover", "menu-item"].map((name) => `gradient-bars-${name}`);
   var PICKER_COLUMNS_MIN = 420;
   var REORDER_HINT = "Drag or Alt+←/→ to reorder";
   var ADD_LABEL = "Add colour";
@@ -6653,80 +6775,80 @@ ${OPTION_ROW_CSS.trim()}
     root.className = `${P}-modal`;
     root.innerHTML = `
     <style>${modalCss()}</style>
-    <div class="${P}-popover ${P}-menu" role="menu" aria-label="Colour actions" hidden>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-duplicate">Duplicate</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-remove">Remove</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-rename" hidden>Rename</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-update-preset" hidden>Update to current colours</button>
-      <button type="button" role="menuitem" class="${P}-menu-item ${P}-delete-preset" hidden>Delete</button>
+    <div class="${P}-popover ${P}-menu gradient-bars-popover" role="menu" aria-label="Colour actions" hidden>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-duplicate">Duplicate</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-remove">Remove</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-rename" hidden>Rename</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-update-preset" hidden>Update to current colours</button>
+      <button type="button" role="menuitem" class="${P}-menu-item gradient-bars-menu-item ${P}-delete-preset" hidden>Delete</button>
     </div>
     <span class="${P}-announce" aria-live="polite"></span>
     <div class="${P}-gradient-row">
       <span class="${P}-label" id="${P}-gradient-label">Gradient</span>
-      <button type="button" class="${P}-switch" role="switch" aria-labelledby="${P}-gradient-label"></button>
+      <button type="button" class="${P}-switch gradient-bars-switch" role="switch" aria-labelledby="${P}-gradient-label"></button>
     </div>
     ${optionRowMarkup()}
     <div class="${P}-presets">
       <div class="${P}-presets-row">
         <span class="${P}-label" id="${P}-presets-label">Presets</span>
         <div class="${P}-presets-tools">
-          <button type="button" class="${P}-button ${P}-share-button ${P}-export" title="${EXPORT_TITLE}">${withClass(EXPORT_ICON, `${P}-export-icon`)}${withClass(CHECK_ICON, `${P}-export-check`, true)}<span class="${P}-share-text"><span class="${P}-share-label ${P}-export-label">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${COPIED_LABEL}</span></span></button>
-          <button type="button" class="${P}-button ${P}-share-button ${P}-import" title="${IMPORT_TITLE}" aria-expanded="false" aria-controls="${P}-import-panel">${IMPORT_ICON}<span class="${P}-share-label">Import</span></button>
+          <button type="button" class="${P}-button gradient-bars-button ${P}-share-button ${P}-export" title="${EXPORT_TITLE}">${withClass(EXPORT_ICON, `${P}-export-icon`)}${withClass(CHECK_ICON, `${P}-export-check`, true)}<span class="${P}-share-text"><span class="${P}-share-label ${P}-export-label">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${EXPORT_LABEL}</span><span class="${P}-sizer" aria-hidden="true">${COPIED_LABEL}</span></span></button>
+          <button type="button" class="${P}-button gradient-bars-button ${P}-share-button ${P}-import" title="${IMPORT_TITLE}" aria-expanded="false" aria-controls="${P}-import-panel">${IMPORT_ICON}<span class="${P}-share-label">Import</span></button>
         </div>
       </div>
       <div class="${P}-chips" role="group" aria-labelledby="${P}-presets-label">
         <div class="${P}-chip-row ${P}-built-in-row"></div>
         <div class="${P}-chip-row ${P}-own-row">
-          <button type="button" class="${P}-chip ${P}-save-chip">+ Save</button>
-          <input type="text" class="${P}-field ${P}-name-field" maxlength="${PRESET_NAME_MAX}" spellcheck="false" autocomplete="off" aria-label="Preset name" hidden>
+          <button type="button" class="${P}-chip ${P}-save-chip gradient-bars-chip">+ Save</button>
+          <input type="text" class="${P}-field gradient-bars-field ${P}-name-field" maxlength="${PRESET_NAME_MAX}" spellcheck="false" autocomplete="off" aria-label="Preset name" hidden>
         </div>
       </div>
       <div class="${P}-code-fallback" hidden>
-        <input type="text" class="${P}-field ${P}-code-output" readonly spellcheck="false" aria-label="Share code (copy it from here)" aria-describedby="${P}-code-hint">
+        <input type="text" class="${P}-field gradient-bars-field ${P}-code-output" readonly spellcheck="false" aria-label="Share code (copy it from here)" aria-describedby="${P}-code-hint">
         <p class="${P}-code-hint" id="${P}-code-hint">${COPY_HINT}</p>
       </div>
       <div class="${P}-import-panel" id="${P}-import-panel" hidden>
         <div class="${P}-import-row">
-          <input type="text" class="${P}-field ${P}-code-input" spellcheck="false" autocomplete="off" placeholder="${CODE_PLACEHOLDER}" aria-label="Paste a share code" aria-describedby="${P}-import-error">
-          <button type="button" class="${P}-button ${P}-import-apply">Apply</button>
+          <input type="text" class="${P}-field gradient-bars-field ${P}-code-input" spellcheck="false" autocomplete="off" placeholder="${CODE_PLACEHOLDER}" aria-label="Paste a share code" aria-describedby="${P}-import-error">
+          <button type="button" class="${P}-button gradient-bars-button ${P}-import-apply">Apply</button>
         </div>
         <p class="${P}-import-error" id="${P}-import-error" aria-live="polite"></p>
       </div>
-      <p class="${P}-undo" aria-live="polite"><span class="${P}-undo-text"></span><button type="button" class="${P}-text-button ${P}-undo-button" hidden>Undo</button></p>
+      <p class="${P}-undo" aria-live="polite"><span class="${P}-undo-text"></span><button type="button" class="${P}-text-button gradient-bars-text-button ${P}-undo-button" hidden>Undo</button></p>
     </div>
     ${previewMarkup()}
     <div class="${P}-dots">
       <div class="${P}-stops"></div>
       <div class="${P}-stepper" role="group" aria-label="Colours">
-        <button type="button" class="${P}-step ${P}-minus" aria-label="${REMOVE_LABEL}" title="${REMOVE_LABEL}">${MINUS_ICON}</button>
-        <button type="button" class="${P}-step ${P}-plus" aria-label="${ADD_LABEL}" title="${ADD_LABEL}">${PLUS_ICON}</button>
+        <button type="button" class="${P}-step gradient-bars-button ${P}-minus" aria-label="${REMOVE_LABEL}" title="${REMOVE_LABEL}">${MINUS_ICON}</button>
+        <button type="button" class="${P}-step gradient-bars-button ${P}-plus" aria-label="${ADD_LABEL}" title="${ADD_LABEL}">${PLUS_ICON}</button>
       </div>
     </div>
     <div class="${P}-colour-picker" role="group" aria-label="Selected colour">
       <div class="${P}-sv" role="slider" tabindex="0" aria-label="Saturation and brightness"><div class="${P}-sv-handle"></div></div>
       <div class="${P}-controls">
         <div class="${P}-tools">
-          ${window.EyeDropper ? `<button type="button" class="${P}-eyedropper" aria-label="Pick a colour from the screen" title="Pick a colour from the screen">${EYEDROPPER_ICON}</button>` : ""}
+          ${window.EyeDropper ? `<button type="button" class="${P}-eyedropper gradient-bars-icon-button" aria-label="Pick a colour from the screen" title="Pick a colour from the screen">${EYEDROPPER_ICON}</button>` : ""}
           <div class="${P}-swatch"></div>
           <div class="${P}-hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><div class="${P}-hue-handle"></div></div>
         </div>
         <div class="${P}-rgb">
           ${["Red", "Green", "Blue"].map(
-      (name) => `<label class="${P}-channel"><input type="text" class="${P}-field ${P}-channel-input" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${name}"><span>${name[0]}</span></label>`
+      (name) => `<label class="${P}-channel"><input type="text" class="${P}-field gradient-bars-field ${P}-channel-input" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${name}"><span>${name[0]}</span></label>`
     ).join("")}
         </div>
         <div class="${P}-hex-row">
           <label for="${P}-hex-input">HEX:</label>
           <span class="${P}-hex-wrap">
-            <input type="text" class="${P}-field ${P}-hex" id="${P}-hex-input" spellcheck="false" autocomplete="off" maxlength="7" aria-label="Hex code">
-            <button type="button" class="${P}-hex-copy" aria-label="${HEX_COPY_LABEL}" title="${HEX_COPY_LABEL}">${withClass(COPY_ICON, `${P}-hex-copy-icon`)}${withClass(CHECK_ICON, `${P}-hex-copy-check`, true)}</button>
+            <input type="text" class="${P}-field gradient-bars-field ${P}-hex" id="${P}-hex-input" spellcheck="false" autocomplete="off" maxlength="7" aria-label="Hex code">
+            <button type="button" class="${P}-hex-copy gradient-bars-icon-button" aria-label="${HEX_COPY_LABEL}" title="${HEX_COPY_LABEL}">${withClass(COPY_ICON, `${P}-hex-copy-icon`)}${withClass(CHECK_ICON, `${P}-hex-copy-check`, true)}</button>
           </span>
         </div>
-        <button type="button" class="${P}-button ${P}-use-theme">${THEME_LABELS.off}</button>
+        <button type="button" class="${P}-button gradient-bars-button ${P}-use-theme">${THEME_LABELS.off}</button>
       </div>
     </div>
     <div class="${P}-actions">
-      <button type="button" class="${P}-button ${P}-reset"><span class="${P}-reset-label" aria-live="polite">Reset</span><span class="${P}-reset-sizer" aria-hidden="true">${RESET_CONFIRM_LABEL}</span></button>
+      <button type="button" class="${P}-button gradient-bars-button ${P}-reset"><span class="${P}-reset-label" aria-live="polite">Reset</span><span class="${P}-reset-sizer" aria-hidden="true">${RESET_CONFIRM_LABEL}</span></button>
     </div>
     <p class="${P}-help">${HELP_LINES.join("<br>")}</p>`;
     const m = {
@@ -6898,19 +7020,13 @@ ${OPTION_ROW_CSS.trim()}
   }
   var HOVER_ROW_CSS = `
 .${P}-hover { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.${P}-hover-options { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-hover-option { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
-.${P}-hover-option[aria-checked="true"] { background-color: var(--spice-button); }
-.${P}-hover-option.${P}-on-light { color: var(--spice-main); }
-.${P}-hover-option:hover:not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.${P}-hover-option:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 `;
   function hoverRowMarkup() {
     return `
     <div class="${P}-hover">
       <span class="${P}-label" id="${P}-hover-label">Hover</span>
-      <div class="${P}-hover-options" role="radiogroup" aria-labelledby="${P}-hover-label">
-        ${HOVER_MODES.map((mode) => `<button type="button" class="${P}-hover-option" role="radio" data-hover="${mode}">${HOVER_LABELS[mode]}</button>`).join("")}
+      <div class="${P}-hover-options gradient-bars-segments" role="radiogroup" aria-labelledby="${P}-hover-label">
+        ${HOVER_MODES.map((mode) => `<button type="button" class="${P}-hover-option gradient-bars-segment" role="radio" data-hover="${mode}">${HOVER_LABELS[mode]}</button>`).join("")}
       </div>
     </div>`;
   }
@@ -7019,12 +7135,6 @@ ${OPTION_ROW_CSS.trim()}
   // src/gcb/ui.js
   var OPTION_ROW_CSS = HOVER_ROW_CSS + `
 .gcb-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.gcb-modes { display: flex; gap: 2px; padding: 2px; border-radius: 500px; background-color: rgba(var(--spice-rgb-text), .1); }
-.gcb-mode { padding: 4px 12px; border: 1px solid transparent; border-radius: 500px; background: none; color: var(--spice-text); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
-.gcb-mode[aria-checked="true"] { background-color: var(--spice-button); }
-.gcb-mode.gcb-on-light { color: var(--spice-main); }
-.gcb-mode:hover:not([aria-checked="true"]) { background-color: rgba(var(--spice-rgb-text), .1); }
-.gcb-mode:focus-visible { outline: 2px solid var(--spice-text); outline-offset: 2px; }
 .gcb-preview { display: flex; align-items: center; justify-content: flex-end; gap: 8px; box-sizing: border-box; height: 24px; padding: 0 12px; border-radius: 4px; overflow: hidden; font-size: .875rem; font-weight: 700; white-space: nowrap; }
 .gcb-preview-icon { flex: none; }
 `;
@@ -7032,8 +7142,8 @@ ${OPTION_ROW_CSS.trim()}
     return `
     <div class="gcb-text">
       <span class="gcb-label" id="gcb-text-label">Text colour</span>
-      <div class="gcb-modes" role="radiogroup" aria-labelledby="gcb-text-label">
-        ${TEXT_MODES.map((mode) => `<button type="button" class="gcb-mode" role="radio" data-mode="${mode}">${TEXT_LABELS[mode]}</button>`).join("")}
+      <div class="gcb-modes gradient-bars-segments" role="radiogroup" aria-labelledby="gcb-text-label">
+        ${TEXT_MODES.map((mode) => `<button type="button" class="gcb-mode gradient-bars-segment" role="radio" data-mode="${mode}">${TEXT_LABELS[mode]}</button>`).join("")}
       </div>
     </div>` + hoverRowMarkup();
   }
@@ -7713,6 +7823,115 @@ ${OPTION_ROW_CSS.trim()}
       "Share codes don't carry the hover effect (format unchanged); importing one keeps the current hover effect",
       code === encodeCode({ ...current, hover: "none" }) && !/hover|"h"/.test(body) && decoded?.hover === current.hover && intoNone?.hover === "none",
       `${code}; imported with ${current.hover} → ${decoded?.hover}, with none → ${intoNone?.hover}`
+    );
+  }
+  function themeRules(el) {
+    const own = el?.closest(`.${P}-modal`)?.querySelector("style")?.sheet;
+    const found = [];
+    const walk = (rules) => {
+      for (const rule of rules) {
+        if (rule.selectorText?.includes("gradient-bars-")) {
+          try {
+            if (el.matches(rule.selectorText)) found.push(rule.selectorText);
+          } catch {
+          }
+        }
+        if (rule.cssRules) walk(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      if (sheet === own) continue;
+      try {
+        walk(sheet.cssRules);
+      } catch {
+      }
+    }
+    return found;
+  }
+  var themed = (el) => !!el && themeRules(el).length > 0;
+  function selectorParts(selector) {
+    const parts = [];
+    let depth = 0;
+    let part = "";
+    for (const ch of selector) {
+      if (ch === "(") depth++;
+      if (ch === ")") depth--;
+      if (ch === "," && !depth) {
+        parts.push(part.trim());
+        part = "";
+      } else part += ch;
+    }
+    parts.push(part.trim());
+    return parts;
+  }
+  function fallbackSpecificity(selector) {
+    const start = selector.match(/^[a-z]*:where\(/)?.[0];
+    if (!start) return false;
+    let depth = 0;
+    for (let i = start.length - 1; i < selector.length; i++) {
+      if (selector[i] === "(") depth++;
+      if (selector[i] === ")" && !--depth) return /^(::[a-z-]+)?$/.test(selector.slice(i + 1));
+    }
+    return false;
+  }
+  var LOOK_PROPERTY = /^(background|border|color$|box-shadow|font-weight|outline)/;
+  var OWN_LOOK = new RegExp(`\\.${P}-(stop|marker|sv|sv-handle|hue|hue-handle|swatch|chip-swatch|preview|announce)(?![\\w-])`);
+  async function checkThemeClasses(check, m) {
+    const ISSUE = "gradient-bars#33";
+    const expected = {
+      "gradient-bars-switch": [m.switchButton],
+      "gradient-bars-segments": [...m.root.querySelectorAll('[role="radiogroup"]')],
+      "gradient-bars-segment": [...m.root.querySelectorAll('[role="radio"]')],
+      "gradient-bars-button": [m.exportButton, m.importButton, m.importApply, m.useThemeButton, m.resetButton, m.minusButton, m.plusButton],
+      "gradient-bars-chip": [...m.chips.querySelectorAll("button")],
+      "gradient-bars-text-button": [m.undoButton],
+      "gradient-bars-icon-button": [m.hexCopy, m.eyedropper].filter(Boolean),
+      "gradient-bars-field": [...m.root.querySelectorAll("input")],
+      "gradient-bars-popover": [m.menu],
+      "gradient-bars-menu-item": [...m.menu.querySelectorAll('[role="menuitem"]')]
+    };
+    const missing = Object.entries(expected).flatMap(([name, els]) => els.length ? els.filter((el) => !el.classList.contains(name)).map((el) => `${name}: .${el.className}`) : [`${name}: no element`]);
+    const controls = [...m.root.querySelectorAll("button, input")].filter((el) => !el.classList.contains(`${P}-stop`));
+    const bare = controls.filter((el) => ![...el.classList].some((c) => THEME_CLASSES.includes(c)));
+    check(
+      ISSUE,
+      `Every control (dots aside) carries one of the ${THEME_CLASSES.length} theme classes, the same in every extension`,
+      !missing.length && !bare.length && Object.keys(expected).join() === THEME_CLASSES.join(),
+      [...missing, ...bare.map((el) => `no theme class: ${el.tagName.toLowerCase()}.${el.className}`)].join("; ") || Object.entries(expected).map(([name, els]) => `${name.replace("gradient-bars-", "")} ${els.length}`).join(", ")
+    );
+    const rules = [...m.root.querySelector("style")?.sheet?.cssRules ?? []].filter((r) => r.selectorText);
+    const loud = rules.filter((r) => r.selectorText.includes("gradient-bars-") && !selectorParts(r.selectorText).every(fallbackSpecificity));
+    const lookOutside = rules.filter((r) => !selectorParts(r.selectorText).every(fallbackSpecificity) && !OWN_LOOK.test(r.selectorText) && [...r.style].some((prop) => LOOK_PROPERTY.test(prop)));
+    check(
+      ISSUE,
+      "The fallback look is at most an element type plus :where() (0,0,1), so any theme class rule wins; layout rules set no colours, borders or weights",
+      !loud.length && !lookOutside.length,
+      [...loud.map((r) => `not :where: ${r.selectorText}`), ...lookOutside.map((r) => `look outside :where: ${r.selectorText} { ${[...r.style].filter((p) => LOOK_PROPERTY.test(p)).join(", ")} }`)].join("; ") || `${rules.filter((r) => selectorParts(r.selectorText).every(fallbackSpecificity)).length} fallback rules`
+    );
+    const samples = [m.switchButton, m.exportButton, m.chips.querySelector("button"), m.hex, m.root.querySelector('[role="radio"]'), m.duplicateItem].filter((el) => el && !themed(el));
+    const probe = document.createElement("style");
+    probe.textContent = `${THEME_CLASSES.map((c) => `.${c}`).join(", ")} { background-color: rgb(1, 2, 3); }`;
+    document.head.append(probe);
+    const lost = await withoutTransitions(samples, async () => samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)").map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`));
+    probe.remove();
+    check(
+      ISSUE,
+      "A theme's plain class rule (.gradient-bars-button …) wins over the fallback on the live controls",
+      !lost.length,
+      lost.join("; ") || (samples.length ? `${samples.length} controls took the probe colour` : "every sample is styled by the theme")
+    );
+    const plain = [["Export", m.exportButton], ["a chip", m.chips.querySelector("button")], ["the hex field", m.hex], ["a segment", m.root.querySelector('[role="radio"]')]];
+    const fallbackProblems = plain.flatMap(([name, el]) => {
+      if (themed(el)) return [];
+      const cs = getComputedStyle(el);
+      return cs.borderTopWidth === "0px" && cs.borderTopLeftRadius === "4px" ? [] : [`${name}: border ${cs.borderTopWidth}, radius ${cs.borderTopLeftRadius}`];
+    });
+    const byTheme = plain.filter(([, el]) => themed(el)).map(([name]) => name);
+    check(
+      ISSUE,
+      "Fallback look where no theme styles a control: no outlines, 4 px corners (buttons, chips, fields, segments)",
+      !fallbackProblems.length,
+      fallbackProblems.join("; ") || (byTheme.length ? `styled by the theme: ${byTheme.join(", ")}` : "all four in the fallback look")
     );
   }
   async function checkHoverRow(check, m, { realClick, press, saveDelay }) {
@@ -9169,6 +9388,7 @@ ${OPTION_ROW_CSS.trim()}
         rootStyle.setProperty("--spice-button", probe, "important");
         await sleep(250);
         const checked = m.textButtons.find((b) => b.getAttribute("aria-checked") === "true");
+        if (themed(checked)) continue;
         const fill = parseRgb(getComputedStyle(checked).backgroundColor);
         const label = parseRgb(getComputedStyle(checked).color);
         const want = hexToRgb(probe);
@@ -9183,7 +9403,7 @@ ${OPTION_ROW_CSS.trim()}
       11,
       "The checked text colour button is filled with a runtime --spice-button; its label reaches 4.5:1 on a dark and a light probe",
       !fillProblems.length,
-      fillProblems.join("; ") || "both probes fine"
+      fillProblems.join("; ") || (themed(m.textButtons[0]) ? "styled by the theme (#33)" : "both probes fine")
     );
     const gcbWarnings = (fn) => {
       const original = console.warn;
@@ -9375,19 +9595,19 @@ ${FIXTURES.gcbThemeWhite}	 `) && !!decodeCode(` ${FIXTURES.gpbVoid} `), "");
       const cs = getComputedStyle(el);
       const svg = el.querySelector("svg");
       const problems = [];
-      if (!(parseFloat(cs.borderTopWidth) >= 1) || cs.borderTopStyle !== "solid") problems.push(`${label}: border ${cs.borderTopWidth} ${cs.borderTopStyle}`);
       if (!svg || el.firstElementChild !== svg || Math.abs(svg.getBoundingClientRect().width - 14) > 0.5) problems.push(`${label}: icon`);
       const shownLabel = el.querySelector(".gcb-share-label")?.textContent;
       if (shownLabel !== label || el.title !== title) problems.push(`${label}: label "${shownLabel}", title "${el.title}"`);
-      if (parseInt(cs.fontWeight, 10) < 700 || cs.borderTopLeftRadius === "0px") problems.push(`${label}: weight ${cs.fontWeight}, radius ${cs.borderTopLeftRadius}`);
+      if (!themed(el) && parseInt(cs.fontWeight, 10) < 700) problems.push(`${label}: weight ${cs.fontWeight}`);
       return problems;
     });
     check(
       36,
-      "Export and Import are outlined pills with a 14 px icon first, bold labels and their titles",
+      "Export and Import are buttons with a 14 px icon first, bold labels and their titles",
       !shareProblems.length,
       shareProblems.join("; ") || "both fine"
     );
+    await checkThemeClasses(check, m);
     const chipSwatch = chipOf("b:aurora")?.querySelector(".gcb-chip-swatch");
     const swatchRect = chipSwatch?.getBoundingClientRect();
     const rowIds = (row) => [...row.querySelectorAll(".gcb-chip")].filter((el) => !el.hidden).map((el) => el === m.saveChip ? "save" : el.dataset.preset).join();
@@ -9461,13 +9681,17 @@ ${FIXTURES.gcbThemeWhite}	 `) && !!decodeCode(` ${FIXTURES.gpbVoid} `), "");
       `${settings.textColour}, ${settings.stops.map((x) => x.color).join(", ")}; ${selection()}`
     );
     stillOpen("applying a preset");
-    const fairyBorder = parseRgb(getComputedStyle(fairy).borderTopColor);
-    const buttonColour = computedRgb(m.root, "var(--spice-button)");
+    const pressedProbe = document.createElement("span");
+    pressedProbe.style.backgroundColor = "color-mix(in srgb, var(--spice-button) 30%, transparent)";
+    m.root.append(pressedProbe);
+    const pressedTint = getComputedStyle(pressedProbe).backgroundColor;
+    pressedProbe.remove();
+    const fairyBg = await withoutTransitions([fairy], async () => getComputedStyle(fairy).backgroundColor);
     check(
       29,
-      "The active chip is marked (aria-pressed, --spice-button border); a built-in matches by colours only, whatever the text colour",
-      pressed() === "b:fairy" && !!fairyBorder && !!buttonColour && fairyBorder.every((v, i) => Math.abs(v - buttonColour[i]) <= 1) && matchesPreset(BUILT_IN_PRESETS[4], { ...settings, textColour: "black" }),
-      `pressed ${pressed()}, border ${getComputedStyle(fairy).borderTopColor}`
+      "The active chip is marked (aria-pressed, the accent at 30 % unless the theme styles it); a built-in matches by colours only, whatever the text colour",
+      pressed() === "b:fairy" && (themed(fairy) || fairyBg === pressedTint) && matchesPreset(BUILT_IN_PRESETS[4], { ...settings, textColour: "black" }),
+      `pressed ${pressed()}, background ${themed(fairy) ? "styled by the theme" : `${fairyBg} (expected ${pressedTint})`}`
     );
     check(29, `Undo line after applying: 'Applied "Fairy" · Undo' in a polite live region`, undoShows('Applied "Fairy"'), undoState());
     const fairyApplied = JSON.stringify(settings);

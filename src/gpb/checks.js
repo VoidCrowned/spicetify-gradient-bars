@@ -11,7 +11,7 @@ import { APPLY_LABEL, COPIED_LABEL, COPIED_MS, COPY_HINT, EXPORT_LABEL, EXPORT_T
 import { BUILT_IN_PRESETS, addPreset, deletePreset, loadPresets, presetSettings, presets, renamePreset, sameSettings, savePresets, setPresets, uniqueName, updatePreset } from "../shared/presets.js";
 import { RESET_CONFIRM_LABEL, RESET_CONFIRM_MS } from "../shared/reset.js";
 import { BRIGHTEN, HOVER_TRANSITION, reducedMotion } from "../shared/hover.js";
-import { BLUE, GREEN, PROBE, RED, checkHoverRow, computedHex, custom, styleText, theme, tick, waitFor, withoutTransitions } from "../shared/selftest.js";
+import { BLUE, GREEN, PROBE, RED, checkHoverRow, checkThemeClasses, computedHex, custom, styleText, theme, themed, tick, waitFor, withoutTransitions } from "../shared/selftest.js";
 import { presetsKey, settingsKey } from "../shared/keys.js";
 import { loadSettings, setSettings, settings, update } from "../shared/settings.js";
 import { api, sleep } from "../shared/startup.js";
@@ -628,28 +628,17 @@ export async function runChecks(check, rootStyle, restoreButton) {
     return `${name} ${r.width.toFixed(1)}×${r.height.toFixed(1)}`;
   });
   const missedHalves = Object.entries(halves).filter(([, el]) => !reachable(el, false)).map(([name]) => name);
-  const inner = Object.values(halves).map((el) => el.clientWidth); // between the borders
-  check(49, "Both stepper halves are 34 px wide between their borders (pill 71 × 32 px) and hit-test to themselves",
-    !missedHalves.length && inner.every((w) => Math.abs(w - 34) <= 1) && Math.abs(stepperRect.width - 71) <= 1,
-    `${halfSizes.join(", ")}, inside the borders ${inner.join(" and ")} px, pill ${stepperRect.width.toFixed(1)} px` +
+  const halfWidths = Object.values(halves).map((el) => el.getBoundingClientRect().width);
+  const halfGap = m.plusButton.getBoundingClientRect().left - m.minusButton.getBoundingClientRect().right;
+  check(49, "Both stepper halves are 36 px wide, 2 px apart (74 × 32 px), and hit-test to themselves",
+    !missedHalves.length && halfWidths.every((w) => Math.abs(w - 36) <= 1) && Math.abs(halfGap - 2) <= 1 && Math.abs(stepperRect.width - 74) <= 1,
+    `${halfSizes.join(", ")}, gap ${halfGap.toFixed(1)} px, stepper ${stepperRect.width.toFixed(1)} px` +
       `${missedHalves.length ? `; not hit: ${missedHalves.join(", ")}` : ""}`);
-  // Real :hover can't be triggered from script, so the hover rules are read from our stylesheet (GPB #50).
-  const modalRules = [...(m.root.querySelector("style")?.sheet?.cssRules ?? [])].filter((r) => r.selectorText);
-  const hoverRule = modalRules.find((r) => /\.gpb-step:hover:not\(:disabled\)/.test(r.selectorText) &&
-    r.style.getPropertyValue("border-color").trim() === "var(--spice-text)" && r.style.getPropertyValue("color").trim() === "var(--spice-text)");
-  const raiseRule = modalRules.find((r) => /\.gpb-plus:hover:not\(:disabled\)/.test(r.selectorText) &&
-    r.style.getPropertyValue("z-index").trim() === "1" && r.style.getPropertyValue("position").trim() === "relative");
-  check(50, "Hover on an enabled half: its whole outline and its glyph → --spice-text; + is raised over −'s edge",
-    !!hoverRule && !!raiseRule,
-    `${hoverRule ? `"${hoverRule.cssText}"` : "no .gpb-step:hover:not(:disabled) rule with border-color and color var(--spice-text)"}; ` +
-      `${raiseRule ? `"${raiseRule.cssText}"` : "no .gpb-plus:hover:not(:disabled) rule with position: relative; z-index: 1"}`);
-  const minusStyle = getComputedStyle(m.minusButton);
-  const plusLeft = parseRgb(getComputedStyle(m.plusButton).borderLeftColor);
-  const middle = parseRgb(minusStyle.borderRightColor);
-  check(50, "At rest the middle is one line: +'s left border is transparent, −'s right border has the normal colour",
-    !!plusLeft && plusLeft[3] === 0 && !!middle && middle[3] > 0 && minusStyle.borderRightColor === minusStyle.borderTopColor &&
+  // The outlined "D"s (GPB #50) are gone (#33): two plain buttons a theme styles like its others.
+  check(50, "Stepper halves are plain theme buttons (gradient-bars-button), no outline of their own and no divider",
+    Object.values(halves).every((el) => el.classList.contains("gradient-bars-button") && (themed(el) || getComputedStyle(el).borderTopWidth === "0px")) &&
       !m.stepper.querySelector(".gpb-step-divider"),
-    `+ left ${getComputedStyle(m.plusButton).borderLeftColor}, − right ${minusStyle.borderRightColor}, − top ${minusStyle.borderTopColor}`);
+    Object.entries(halves).map(([name, el]) => `${name} ${themed(el) ? "styled by the theme" : `border ${getComputedStyle(el).borderTopWidth}`}`).join(", "));
   check(37, "Action row → help text gap is ≥ 16 px", helpGap >= 16, `${helpGap.toFixed(1)} px`);
   // ── Bottom margin (GPB #48): help text → the dialog's bottom edge ≈ our root → its left edge ──
   // Scrolled to the end; every ancestor's share of the bottom gap goes into the detail.
@@ -1093,16 +1082,17 @@ export async function runChecks(check, rootStyle, restoreButton) {
     `button ${copyRect.width.toFixed(1)}×${copyRect.height.toFixed(1)}, ${(wrapRect.right - copyRect.right).toFixed(1)} px from the right; ` +
       `padding-right ${hexStyle.paddingRight}; wrap ${wrapRect.width.toFixed(1)} px, field ${m.hex.getBoundingClientRect().width.toFixed(1)} px`);
   const hexCopyRules = [...(m.root.querySelector("style")?.sheet?.cssRules ?? [])].filter((r) => r.selectorText);
-  const hexCopyHover = hexCopyRules.find((r) => /\.gpb-hex-copy:hover/.test(r.selectorText) && r.style.getPropertyValue("color").trim() === "var(--spice-text)");
+  const hexCopyHover = hexCopyRules.find((r) => /\.gradient-bars-icon-button:hover/.test(r.selectorText) && r.style.getPropertyValue("color").trim() === "var(--spice-text)");
+  const hexCopyFocus = hexCopyRules.find((r) => /gradient-bars-icon-button\):focus-visible/.test(r.selectorText) && /outline: 2px solid/.test(r.cssText));
   const subtextProbe = document.createElement("span"); // the same computed form as the button colour
   subtextProbe.style.color = "var(--spice-subtext)";
   m.hexWrap.append(subtextProbe);
   const subtextColour = getComputedStyle(subtextProbe).color;
   subtextProbe.remove();
-  check(56, "The copy button is --spice-subtext at rest and --spice-text on hover (CSSOM), with a focus ring",
-    !!hexCopyHover && getComputedStyle(m.hexCopy).color === subtextColour &&
-      hexCopyRules.some((r) => /\.gpb-hex-copy:focus-visible/.test(r.selectorText) && /outline: 2px solid/.test(r.cssText)),
-    `rest ${getComputedStyle(m.hexCopy).color} (subtext ${subtextColour}); ${hexCopyHover ? `"${hexCopyHover.cssText}"` : "no hover rule"}`);
+  check(56, "The copy button is --spice-subtext at rest and --spice-text on hover (CSSOM fallback, unless the theme styles it), with a focus ring",
+    !!hexCopyHover && !!hexCopyFocus && (themed(m.hexCopy) || getComputedStyle(m.hexCopy).color === subtextColour),
+    `rest ${themed(m.hexCopy) ? "styled by the theme" : `${getComputedStyle(m.hexCopy).color} (subtext ${subtextColour})`}; ` +
+      `${hexCopyHover ? `"${hexCopyHover.cssText}"` : "no hover rule"}; ${hexCopyFocus ? "focus ring" : "no focus rule"}`);
   {
     const realSources = { ...clipboardSources };
     let copied = null;
@@ -1246,8 +1236,8 @@ export async function runChecks(check, rootStyle, restoreButton) {
       const same = (a, b) => !!(a && b) && a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) <= 1);
       const ratio = label ? contrast(label, want) : 0;
       check(43, `Checked Spread button is filled with a runtime --spice-button (${probe}, opaque); its label uses the higher-contrast option, ≥ 4.5:1`,
-        same(bg, want) && bg[3] === 1 && same(label, bestRgb) && label[3] === 1 && ratio >= 4.5,
-        `background ${fmt(bg)}, label ${fmt(label)} (${ratio.toFixed(2)}:1), expected ${best} ${fmt(bestRgb)}; ` +
+        themed(button) || (same(bg, want) && bg[3] === 1 && same(label, bestRgb) && label[3] === 1 && ratio >= 4.5),
+        `${themed(button) ? "styled by the theme (#33); " : ""}background ${fmt(bg)}, label ${fmt(label)} (${ratio.toFixed(2)}:1), expected ${best} ${fmt(bestRgb)}; ` +
           Object.entries(options).map(([k, v]) => `${k} ${v ? contrast(v, want).toFixed(2) : "?"}:1`).join(", "));
     }
   });
@@ -1479,31 +1469,30 @@ export async function runChecks(check, rootStyle, restoreButton) {
     `after .${m.presets.previousElementSibling?.className}, before .${m.presets.nextElementSibling?.className}; ` +
       `tools ${(presetsRect.right - toolsRect.right).toFixed(1)} px from the right` +
       (unreachableChips.length ? `; not reachable: ${unreachableChips.map((el) => el.textContent).join(", ")}` : ""));
-  // Export and Import look like buttons (GPB #52): an outline, an icon, a bold label; hover read through CSSOM (GPB #50).
+  // Export and Import look like buttons (GPB #52): an icon and a bold label (the look is the theme's or the fallback, #33); hover read through CSSOM (GPB #50).
   const shareButtons = [[m.exportButton, "Export", EXPORT_TITLE], [m.importButton, "Import", IMPORT_TITLE]];
   const shareProblems = shareButtons.flatMap(([el, label, title]) => {
     const cs = getComputedStyle(el);
-    const border = parseRgb(cs.borderTopColor);
     const svg = el.querySelector("svg");
     const problems = [];
-    if (!(parseFloat(cs.borderTopWidth) >= 1) || cs.borderTopStyle !== "solid" || !border || border[3] === 0) problems.push(`${label}: border ${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`);
     if (!svg || el.firstElementChild !== svg || Math.abs(svg.getBoundingClientRect().width - 14) > 0.5) problems.push(`${label}: icon ${svg ? svg.getBoundingClientRect().width.toFixed(1) + " px" : "missing"}`);
     const shown = el.querySelector(".gpb-share-label")?.textContent;
     if (shown !== label || el.title !== title) problems.push(`${label}: label "${shown}", title "${el.title}"`);
-    if (parseInt(cs.fontWeight, 10) < 700 || cs.borderTopLeftRadius === "0px") problems.push(`${label}: weight ${cs.fontWeight}, radius ${cs.borderTopLeftRadius}`);
+    if (!themed(el) && parseInt(cs.fontWeight, 10) < 700) problems.push(`${label}: weight ${cs.fontWeight}`);
     return problems;
   });
   const copyCodeLeft = [...m.root.querySelectorAll("*")].filter((el) => el.childElementCount === 0 && /copy code/i.test(el.textContent));
-  check(52, "Export and Import are outlined pills with a 14 px icon first, bold labels 'Export' / 'Import' and their titles; no 'Copy code' left",
+  check(52, "Export and Import are buttons with a 14 px icon first, bold labels 'Export' / 'Import' and their titles; no 'Copy code' left",
     !shareProblems.length && !copyCodeLeft.length,
     [...shareProblems, ...copyCodeLeft.map((el) => `"Copy code" in .${el.className}`)].join("; ") || "both fine");
   const shareRules = [...(m.root.querySelector("style")?.sheet?.cssRules ?? [])].filter((r) => r.selectorText);
-  const shareHover = shareRules.find((r) => r.selectorText.split(",").some((sel) => sel.trim() === ".gpb-button:hover:not(:disabled)") &&
-    r.style.getPropertyValue("border-color").trim() === "var(--spice-text)");
+  const shareHover = shareRules.find((r) => /\.gradient-bars-button:hover:not\(:disabled\)/.test(r.selectorText) &&
+    r.style.getPropertyValue("background-color").trim() === "rgba(var(--spice-rgb-text), .2)");
   const shareOverride = shareRules.find((r) => /\.gpb-share-button/.test(r.selectorText) && /:hover/.test(r.selectorText));
-  check(52, "Hover on Export / Import: the border → --spice-text, as for Reset (read through CSSOM)",
-    !!shareHover && !shareOverride && m.exportButton.matches(".gpb-button") && m.importButton.matches(".gpb-button"),
-    shareHover ? `"${shareHover.cssText}"` : "no .gpb-button:hover:not(:disabled) rule with border-color var(--spice-text)");
+  check(52, "Hover on Export / Import: the fallback background brightens, as for Reset (read through CSSOM)",
+    !!shareHover && !shareOverride && m.exportButton.matches(".gradient-bars-button") && m.importButton.matches(".gradient-bars-button"),
+    shareHover ? `"${shareHover.cssText}"` : "no .gradient-bars-button:hover:not(:disabled) fallback rule with background-color rgba(var(--spice-rgb-text), .2)");
+  await checkThemeClasses(check, m); // #33
   const chipSwatch = chipOf("b:aurora")?.querySelector(".gpb-chip-swatch");
   const swatchRect = chipSwatch?.getBoundingClientRect();
   const swatchProbe = document.createElement("span"); // the same serialisation as the chip's inline style
@@ -1583,11 +1572,15 @@ export async function runChecks(check, rootStyle, restoreButton) {
   check(51, "After applying, the strip and #gpb-style show the applied settings",
     stripShows(settings) && styleText() === buildCss(settings) && !fairy.classList.contains("gpb-armed"), m.preview.style.backgroundImage);
   stillOpen("applying a preset");
-  const buttonColour = computedRgb(m.root, "var(--spice-button)");
-  const fairyBorder = parseRgb(getComputedStyle(fairy).borderTopColor);
-  check(21, "The active chip is marked: aria-pressed on Fairy only, with a --spice-button border",
-    pressed() === "b:fairy" && !!fairyBorder && !!buttonColour && fairyBorder.slice(0, 3).every((v, i) => Math.abs(v - buttonColour[i]) <= 1),
-    `pressed ${pressed()}, border ${getComputedStyle(fairy).borderTopColor}`);
+  const pressedProbe = document.createElement("span"); // the fallback's tint, computed the same way
+  pressedProbe.style.backgroundColor = "color-mix(in srgb, var(--spice-button) 30%, transparent)";
+  m.root.append(pressedProbe);
+  const pressedTint = getComputedStyle(pressedProbe).backgroundColor;
+  pressedProbe.remove();
+  const fairyBg = await withoutTransitions([fairy], async () => getComputedStyle(fairy).backgroundColor);
+  check(21, "The active chip is marked: aria-pressed on Fairy only, with the accent at 30 % (the fallback, unless the theme styles it)",
+    pressed() === "b:fairy" && (themed(fairy) || fairyBg === pressedTint),
+    `pressed ${pressed()}, background ${themed(fairy) ? "styled by the theme" : `${fairyBg} (expected ${pressedTint})`}`);
   check(21, "Undo line after applying: 'Applied \"Fairy\" · Undo' in a polite live region", undoShows('Applied "Fairy"'), undoState());
   const fairyApplied = JSON.stringify(settings);
   realClick(fairy);

@@ -14,7 +14,7 @@ import { toHex } from "./colour.js";
 import { entryText, menuItemUsable, menuRegistered } from "./entry.js";
 import { HOVER_LABELS } from "./hover.js";
 import { TEST_KEYS, settingsKey, useTestKeys } from "./keys.js";
-import { closeModal, modal } from "./modal.js";
+import { THEME_CLASSES, closeModal, modal } from "./modal.js";
 import { BUILT_IN_PRESETS, loadPresets, presetSettings, presets, setPresets } from "./presets.js";
 import { createResults, printReport, reportLines, summarise } from "./report.js";
 import { cancelSave, flushSettings, loadSettings, setSettings, settings } from "./settings.js";
@@ -123,6 +123,132 @@ export function checkHoverSettings(check) {
   check(HOVER_ISSUE, "Share codes don't carry the hover effect (format unchanged); importing one keeps the current hover effect",
     code === encodeCode({ ...current, hover: "none" }) && !/hover|"h"/.test(body) && decoded?.hover === current.hover && intoNone?.hover === "none",
     `${code}; imported with ${current.hover} → ${decoded?.hover}, with none → ${intoNone?.hover}`);
+}
+
+// ── Theme classes (#33) ──
+// A theme styles the controls through their gradient-bars-* classes; our own look is a fallback
+// at specificity 0,0,1 at most. themeRules(el) lists the rules outside the open modal's own
+// <style> that name such a class and match el: while there are any, el's look is the theme's,
+// so a check of our fallback look is skipped for it ("styled by the theme").
+export function themeRules(el) {
+  const own = el?.closest(`.${P}-modal`)?.querySelector("style")?.sheet;
+  const found = [];
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule.selectorText?.includes("gradient-bars-")) {
+        try {
+          if (el.matches(rule.selectorText)) found.push(rule.selectorText);
+        } catch {
+          // a nested rule's relative selector (&:hover): not a match at rest
+        }
+      }
+      if (rule.cssRules) walk(rule.cssRules); // @media, @supports, @layer, nesting
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    if (sheet === own) continue;
+    try {
+      walk(sheet.cssRules);
+    } catch {
+      // a cross-origin sheet can't be read
+    }
+  }
+  return found;
+}
+
+export const themed = (el) => !!el && themeRules(el).length > 0;
+
+// A selector list split at its top-level commas (not inside :where(…) or :is(…)).
+export function selectorParts(selector) {
+  const parts = [];
+  let depth = 0;
+  let part = "";
+  for (const ch of selector) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (ch === "," && !depth) {
+      parts.push(part.trim());
+      part = "";
+    } else part += ch;
+  }
+  parts.push(part.trim());
+  return parts;
+}
+
+// The fallback's specificity: at most an element type (0,0,1), then one :where(…), optionally a
+// pseudo-element. A theme's class rule (0,1,0) always wins over it.
+export function fallbackSpecificity(selector) {
+  const start = selector.match(/^[a-z]*:where\(/)?.[0];
+  if (!start) return false;
+  let depth = 0;
+  for (let i = start.length - 1; i < selector.length; i++) {
+    if (selector[i] === "(") depth++;
+    if (selector[i] === ")" && !--depth) return /^(::[a-z-]+)?$/.test(selector.slice(i + 1));
+  }
+  return false;
+}
+
+// The look a theme takes over (#33): only the fallback (in :where) may set it on the controls.
+// Our own drawings keep theirs: the dots, the picker's square, hue bar and swatch, the preview.
+const LOOK_PROPERTY = /^(background|border|color$|box-shadow|font-weight|outline)/;
+const OWN_LOOK = new RegExp(`\\.${P}-(stop|marker|sv|sv-handle|hue|hue-handle|swatch|chip-swatch|preview|announce)(?![\\w-])`);
+
+export async function checkThemeClasses(check, m) {
+  const ISSUE = "gradient-bars#33";
+  const expected = {
+    "gradient-bars-switch": [m.switchButton],
+    "gradient-bars-segments": [...m.root.querySelectorAll('[role="radiogroup"]')],
+    "gradient-bars-segment": [...m.root.querySelectorAll('[role="radio"]')],
+    "gradient-bars-button": [m.exportButton, m.importButton, m.importApply, m.useThemeButton, m.resetButton, m.minusButton, m.plusButton],
+    "gradient-bars-chip": [...m.chips.querySelectorAll("button")],
+    "gradient-bars-text-button": [m.undoButton],
+    "gradient-bars-icon-button": [m.hexCopy, m.eyedropper].filter(Boolean),
+    "gradient-bars-field": [...m.root.querySelectorAll("input")],
+    "gradient-bars-popover": [m.menu],
+    "gradient-bars-menu-item": [...m.menu.querySelectorAll('[role="menuitem"]')],
+  };
+  const missing = Object.entries(expected).flatMap(([name, els]) =>
+    els.length ? els.filter((el) => !el.classList.contains(name)).map((el) => `${name}: .${el.className}`) : [`${name}: no element`]);
+  const controls = [...m.root.querySelectorAll("button, input")].filter((el) => !el.classList.contains(`${P}-stop`));
+  const bare = controls.filter((el) => ![...el.classList].some((c) => THEME_CLASSES.includes(c)));
+  check(ISSUE, `Every control (dots aside) carries one of the ${THEME_CLASSES.length} theme classes, the same in every extension`,
+    !missing.length && !bare.length && Object.keys(expected).join() === THEME_CLASSES.join(),
+    [...missing, ...bare.map((el) => `no theme class: ${el.tagName.toLowerCase()}.${el.className}`)].join("; ") ||
+      Object.entries(expected).map(([name, els]) => `${name.replace("gradient-bars-", "")} ${els.length}`).join(", "));
+
+  const rules = [...(m.root.querySelector("style")?.sheet?.cssRules ?? [])].filter((r) => r.selectorText);
+  const loud = rules.filter((r) => r.selectorText.includes("gradient-bars-") && !selectorParts(r.selectorText).every(fallbackSpecificity));
+  const lookOutside = rules.filter((r) => !selectorParts(r.selectorText).every(fallbackSpecificity) && !OWN_LOOK.test(r.selectorText) &&
+    [...r.style].some((prop) => LOOK_PROPERTY.test(prop)));
+  check(ISSUE, "The fallback look is at most an element type plus :where() (0,0,1), so any theme class rule wins; layout rules set no colours, borders or weights",
+    !loud.length && !lookOutside.length,
+    [...loud.map((r) => `not :where: ${r.selectorText}`), ...lookOutside.map((r) => `look outside :where: ${r.selectorText} { ${[...r.style].filter((p) => LOOK_PROPERTY.test(p)).join(", ")} }`)]
+      .join("; ") || `${rules.filter((r) => selectorParts(r.selectorText).every(fallbackSpecificity)).length} fallback rules`);
+
+  // A plain class rule like a theme's beats the fallback on the live controls (those no theme styles yet).
+  const samples = [m.switchButton, m.exportButton, m.chips.querySelector("button"), m.hex, m.root.querySelector('[role="radio"]'), m.duplicateItem]
+    .filter((el) => el && !themed(el));
+  const probe = document.createElement("style");
+  probe.textContent = `${THEME_CLASSES.map((c) => `.${c}`).join(", ")} { background-color: rgb(1, 2, 3); }`;
+  document.head.append(probe);
+  const lost = await withoutTransitions(samples, async () => samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)")
+    .map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`));
+  probe.remove();
+  check(ISSUE, "A theme's plain class rule (.gradient-bars-button …) wins over the fallback on the live controls",
+    !lost.length, lost.join("; ") || (samples.length ? `${samples.length} controls took the probe colour` : "every sample is styled by the theme"));
+
+  // Without a theme rule the fallback holds: no outlines, 4 px corners. A theme's or Spotify's
+  // rule stronger than an element type (input[type=text], .GenericModal button) would beat it.
+  const plain = [["Export", m.exportButton], ["a chip", m.chips.querySelector("button")], ["the hex field", m.hex], ["a segment", m.root.querySelector('[role="radio"]')]];
+  const fallbackProblems = plain.flatMap(([name, el]) => {
+    if (themed(el)) return [];
+    const cs = getComputedStyle(el);
+    return cs.borderTopWidth === "0px" && cs.borderTopLeftRadius === "4px" ? [] : [`${name}: border ${cs.borderTopWidth}, radius ${cs.borderTopLeftRadius}`];
+  });
+  const byTheme = plain.filter(([, el]) => themed(el)).map(([name]) => name);
+  check(ISSUE, "Fallback look where no theme styles a control: no outlines, 4 px corners (buttons, chips, fields, segments)",
+    !fallbackProblems.length,
+    fallbackProblems.join("; ") || (byTheme.length ? `styled by the theme: ${byTheme.join(", ")}` : "all four in the fallback look"));
 }
 
 // ── Hover row (#3, #8): mouse and keyboard, built once and updated in place ──
