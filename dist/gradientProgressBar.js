@@ -1421,6 +1421,7 @@ p:where(.${P}-modal .${P}-code-hint) { margin: 6px 0 0; font-size: .75rem; color
 p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
 `;
   var THEME_CLASSES = ["switch", "segments", "segment", "button", "chip", "text-button", "icon-button", "field", "popover", "menu-item"].map((name) => `gradient-bars-${name}`);
+  var THEME_STATES = ["gradient-bars-armed", "gradient-bars-danger"];
   var PICKER_COLUMNS_MIN = 420;
   var REORDER_HINT = "Drag or Alt+←/→ to reorder";
   var ADD_LABEL = "Add colour";
@@ -3317,8 +3318,9 @@ p:where(.gpb-modal .gpb-spread-hint) { font-size: .75rem; line-height: 1.4; colo
       settings.stops.length === 2 && settings.gradient && !dots()[1]?.classList.contains("gpb-unused"),
       switchState()
     );
+    const ownOrTheme = (c) => c.startsWith("gpb-") || THEME_CLASSES.includes(c) || THEME_STATES.includes(c);
     const foreign = [m.root, ...m.root.querySelectorAll("*")].filter(
-      (el) => el.id && !el.id.startsWith("gpb-") || [...el.classList].some((c) => !c.startsWith("gpb-"))
+      (el) => el.id && !el.id.startsWith("gpb-") || [...el.classList].some((c) => !ownOrTheme(c))
     );
     check(
       3,

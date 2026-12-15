@@ -168,6 +168,8 @@ p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: v
 export const THEME_CLASSES = ["switch", "segments", "segment", "button", "chip", "text-button", "icon-button", "field", "popover", "menu-item"]
   .map((name) => `gradient-bars-${name}`);
 
+export const THEME_STATES = ["gradient-bars-armed", "gradient-bars-danger"];
+
 // Two columns from 420 px of content (202 + 16 + 202), stacked below that. Flex-wrap rather
 // than a container query: inline-size containment could collapse a shrink-to-fit modal.
 export const PICKER_COLUMNS_MIN = 420;

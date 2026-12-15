@@ -5,7 +5,7 @@ import { CODE_PREFIX, encodeCode } from "../shared/codes.js";
 import { computedRgb, contrast, hexToRgb, hsvToHex, parseRgb, resolveStop, toHex } from "../shared/colour.js";
 import { MAX_PRESETS, MAX_STOPS, PRESETS_VERSION, PRESET_NAME_MAX, SAVE_DELAY, THEME_COLOUR } from "../shared/constants.js";
 import { ENTRY_ICON, SELF, SHARED_ENTRY_SHA256, joinGradientBars, sha256, shared } from "../shared/entry.js";
-import { ADD_FULL_LABEL, ADD_LABEL, PICKER_COLUMNS_MIN, REMOVE_LABEL, REMOVE_LAST_LABEL, REORDER_HINT, closeModal, liveObservers, modal, modalCss, openModal } from "../shared/modal.js";
+import { ADD_FULL_LABEL, ADD_LABEL, PICKER_COLUMNS_MIN, REMOVE_LABEL, REMOVE_LAST_LABEL, REORDER_HINT, THEME_CLASSES, THEME_STATES, closeModal, liveObservers, modal, modalCss, openModal } from "../shared/modal.js";
 import { HEX_COPIED_MS, HEX_COPY_LABEL, copyHex, pickerHsv } from "../shared/picker.js";
 import { APPLY_LABEL, COPIED_LABEL, COPIED_MS, COPY_HINT, EXPORT_LABEL, EXPORT_TITLE, IMPORT_ERROR, PREVIEW_CODE_MESSAGE, SAVE_FULL_LABEL, UNDO_MS, chipEl, copyCode, pendingUndo, renderChips } from "../shared/presets-ui.js";
 import { BUILT_IN_PRESETS, addPreset, deletePreset, loadPresets, presetSettings, presets, renamePreset, sameSettings, savePresets, setPresets, uniqueName, updatePreset } from "../shared/presets.js";
@@ -524,8 +524,10 @@ export async function runChecks(check, rootStyle, restoreButton) {
   check(46, "Switch on again with two colours → no third colour added",
     settings.stops.length === 2 && settings.gradient && !dots()[1]?.classList.contains("gpb-unused"), switchState());
 
+  // The theme classes (#33) are the one shared exception: the same in every extension on purpose.
+  const ownOrTheme = (c) => c.startsWith("gpb-") || THEME_CLASSES.includes(c) || THEME_STATES.includes(c);
   const foreign = [m.root, ...m.root.querySelectorAll("*")].filter(
-    (el) => (el.id && !el.id.startsWith("gpb-")) || [...el.classList].some((c) => !c.startsWith("gpb-"))
+    (el) => (el.id && !el.id.startsWith("gpb-")) || [...el.classList].some((c) => !ownOrTheme(c))
   );
   check(3, "Every id and class in the modal starts with gpb-", !foreign.length,
     foreign.map((el) => `${el.tagName.toLowerCase()}#${el.id}.${[...el.classList].join(".")}`).join(", ") || "all prefixed");

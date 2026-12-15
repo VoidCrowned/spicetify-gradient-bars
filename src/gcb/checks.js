@@ -5,7 +5,7 @@ import { CODE_PREFIX, encodeCode, toBase64Url } from "../shared/codes.js";
 import { contrast, hexToRgb, hsvToHex, luminance, parseRgb, resolveStop, rgbToHex, themeHex, toHex } from "../shared/colour.js";
 import { MAX_PRESETS, MAX_STOPS, PRESETS_VERSION, PRESET_NAME_MAX, SAVE_DELAY, THEME_COLOUR } from "../shared/constants.js";
 import { ENTRY_ICON, SELF, joinGradientBars, menuItemUsable, menuRegistered, shared } from "../shared/entry.js";
-import { ADD_FULL_LABEL, ADD_LABEL, PICKER_COLUMNS_MIN, REMOVE_LABEL, THEME_LABELS, closeModal, liveObservers, modal, modalCss, openModal } from "../shared/modal.js";
+import { ADD_FULL_LABEL, ADD_LABEL, PICKER_COLUMNS_MIN, REMOVE_LABEL, THEME_LABELS, THEME_CLASSES, THEME_STATES, closeModal, liveObservers, modal, modalCss, openModal } from "../shared/modal.js";
 import { pickerHsv } from "../shared/picker.js";
 import { APPLY_LABEL, COPIED_LABEL, COPIED_MS, EXPORT_LABEL, EXPORT_TITLE, IMPORT_ERROR, PREVIEW_CODE_MESSAGE, SAVE_FULL_LABEL, chipEl, copyCode, pendingUndo, renderChips } from "../shared/presets-ui.js";
 import { BUILT_IN_PRESETS, addPreset, deletePreset, loadPresets, matchesPreset, presetSettings, presets, renamePreset, sameSettings, savePresets, setPresets, uniqueName, updatePreset } from "../shared/presets.js";
@@ -593,8 +593,10 @@ export async function runChecks(check, skip, rootStyle, restoreButton) {
     settings.stops.length === 2 && !settings.gradient && dots()[1]?.classList.contains("gcb-unused"), switchState());
   click(m.switchButton);
 
+  // The theme classes (#33) are the one shared exception: the same in every extension on purpose.
+  const ownOrTheme = (c) => c.startsWith("gcb-") || THEME_CLASSES.includes(c) || THEME_STATES.includes(c);
   const foreign = [m.root, ...m.root.querySelectorAll("*")].filter(
-    (el) => (el.id && !el.id.startsWith("gcb-")) || [...el.classList].some((c) => !c.startsWith("gcb-"))
+    (el) => (el.id && !el.id.startsWith("gcb-")) || [...el.classList].some((c) => !ownOrTheme(c))
   );
   check(5, "Every id and class in the settings starts with gcb-", !foreign.length,
     foreign.map((el) => `${el.tagName.toLowerCase()}#${el.id}.${[...el.classList].join(".")}`).join(", ") || "all prefixed");

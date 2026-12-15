@@ -1423,6 +1423,7 @@ p:where(.${P}-modal .${P}-code-hint) { margin: 6px 0 0; font-size: .75rem; color
 p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: var(--spice-notification-error, #e91429); }
 `;
   var THEME_CLASSES = ["switch", "segments", "segment", "button", "chip", "text-button", "icon-button", "field", "popover", "menu-item"].map((name) => `gradient-bars-${name}`);
+  var THEME_STATES = ["gradient-bars-armed", "gradient-bars-danger"];
   var PICKER_COLUMNS_MIN = 420;
   var REORDER_HINT = "Drag or Alt+←/→ to reorder";
   var ADD_LABEL = "Add colour";
@@ -3582,8 +3583,9 @@ p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: v
       switchState()
     );
     click(m.switchButton);
+    const ownOrTheme = (c) => c.startsWith("gcb-") || THEME_CLASSES.includes(c) || THEME_STATES.includes(c);
     const foreign = [m.root, ...m.root.querySelectorAll("*")].filter(
-      (el) => el.id && !el.id.startsWith("gcb-") || [...el.classList].some((c) => !c.startsWith("gcb-"))
+      (el) => el.id && !el.id.startsWith("gcb-") || [...el.classList].some((c) => !ownOrTheme(c))
     );
     check(
       5,
