@@ -37,6 +37,7 @@ Agreed ideas, not scheduled. Tracking: [#10](https://github.com/VoidCrowned/spic
 - [ ] Connect bar: mirror the song progress (GCB) ([#7](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/7))
 - [ ] Custom stop positions on the Connect bar (GCB) ([#9](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/9))
 - [ ] One settings window for Gradient Bars (GB) ([#11](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/11))
+- [ ] Settings UI: let The Void theme do the styling (GPB, GCB, GB) ([#33](https://github.com/VoidCrowned/spicetify-gradient-bars/issues/33))
 
 Open bugs without a milestone: none.
 
