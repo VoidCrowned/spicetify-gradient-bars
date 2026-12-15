@@ -44,7 +44,23 @@ In the settings: click a colour dot to edit it, right-click it to duplicate or r
 
 ## Compatibility
 
-Tested with [Hazy](https://github.com/Astromations/Hazy) (the theme colour follows its accent) and [playback-bar-waveform](https://github.com/Konsl/spicetify-extensions) (the gradient is drawn inside the waveform), on Spotify 1.3.8 with Spicetify 2.46.
+Tested with [Hazy](https://github.com/Astromations/Hazy) (the theme colour follows its accent), [The Void](https://github.com/VoidCrowned/spicetify-theme-the-void) (it styles the settings window) and [playback-bar-waveform](https://github.com/Konsl/spicetify-extensions) (the gradient is drawn inside the waveform), on Spotify 1.3.8 with Spicetify 2.46.
+
+## For theme authors
+
+The settings window has a plain look of its own and takes the theme's wherever a theme styles its classes. Every rule of that look is an element type plus `:where()` (specificity 0,0,1), so a plain class rule wins:
+
+| Class | Controls |
+|---|---|
+| `gradient-bars-button` | Export, Import, Apply, *Use theme colour*, Reset, the − and + buttons |
+| `gradient-bars-chip` | Preset chips and *+ Save* (`aria-pressed="true"`: the current settings) |
+| `gradient-bars-segments`, `gradient-bars-segment` | The radio rows (Spread, Text colour, Hover; `aria-checked="true"`: the choice) |
+| `gradient-bars-switch` | The Gradient switch (`aria-checked`) |
+| `gradient-bars-field` | Text fields (`aria-invalid="true"`: not valid) |
+| `gradient-bars-text-button`, `gradient-bars-icon-button` | Undo; the eyedropper and the hex copy button |
+| `gradient-bars-popover`, `gradient-bars-menu-item` | The colour and preset menu |
+
+States: `:disabled`, `aria-expanded="true"` (Import open), `gradient-bars-armed` (waiting for the second click) and `gradient-bars-danger` (Reset waiting for it). The colour dots, the picker and the preview strip keep their own look.
 
 ## Troubleshooting
 
