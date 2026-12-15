@@ -230,10 +230,15 @@ export async function checkThemeClasses(check, m) {
     .filter((el) => el && !themed(el));
   const probe = document.createElement("style");
   probe.textContent = `${THEME_CLASSES.map((c) => `.${c}`).join(", ")} { background-color: rgb(1, 2, 3); }`;
-  document.head.append(probe);
-  const lost = await withoutTransitions(samples, async () => samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)")
-    .map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`));
-  probe.remove();
+  // Added and removed with transitions off, so nothing fades back afterwards (#12).
+  const lost = await withoutTransitions(samples, async () => {
+    document.head.append(probe);
+    const wrong = samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)")
+      .map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`);
+    probe.remove();
+    for (const el of samples) getComputedStyle(el).backgroundColor; // settle before transitions return
+    return wrong;
+  });
   check(ISSUE, "A theme's plain class rule (.gradient-bars-button …) wins over the fallback on the live controls",
     !lost.length, lost.join("; ") || (samples.length ? `${samples.length} controls took the probe colour` : "every sample is styled by the theme"));
 

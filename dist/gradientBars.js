@@ -2434,9 +2434,13 @@ p:where(.gpb-modal .gpb-spread-hint) { font-size: .75rem; line-height: 1.4; colo
     const samples = [m.switchButton, m.exportButton, m.chips.querySelector("button"), m.hex, m.root.querySelector('[role="radio"]'), m.duplicateItem].filter((el) => el && !themed(el));
     const probe = document.createElement("style");
     probe.textContent = `${THEME_CLASSES.map((c) => `.${c}`).join(", ")} { background-color: rgb(1, 2, 3); }`;
-    document.head.append(probe);
-    const lost = await withoutTransitions(samples, async () => samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)").map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`));
-    probe.remove();
+    const lost = await withoutTransitions(samples, async () => {
+      document.head.append(probe);
+      const wrong = samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)").map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`);
+      probe.remove();
+      for (const el of samples) getComputedStyle(el).backgroundColor;
+      return wrong;
+    });
     check(
       ISSUE,
       "A theme's plain class rule (.gradient-bars-button …) wins over the fallback on the live controls",
@@ -7911,9 +7915,13 @@ p:where(.${P}-modal .${P}-import-error) { margin: 0; font-size: .75rem; color: v
     const samples = [m.switchButton, m.exportButton, m.chips.querySelector("button"), m.hex, m.root.querySelector('[role="radio"]'), m.duplicateItem].filter((el) => el && !themed(el));
     const probe = document.createElement("style");
     probe.textContent = `${THEME_CLASSES.map((c) => `.${c}`).join(", ")} { background-color: rgb(1, 2, 3); }`;
-    document.head.append(probe);
-    const lost = await withoutTransitions(samples, async () => samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)").map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`));
-    probe.remove();
+    const lost = await withoutTransitions(samples, async () => {
+      document.head.append(probe);
+      const wrong = samples.filter((el) => getComputedStyle(el).backgroundColor !== "rgb(1, 2, 3)").map((el) => `.${el.className}: ${getComputedStyle(el).backgroundColor}`);
+      probe.remove();
+      for (const el of samples) getComputedStyle(el).backgroundColor;
+      return wrong;
+    });
     check(
       ISSUE,
       "A theme's plain class rule (.gradient-bars-button …) wins over the fallback on the live controls",
